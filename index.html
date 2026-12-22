@@ -5,89 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mustafa Çiçekli | Yazılım &amp; Yapay Zekâ</title>
 <link rel="icon" href="logo.jpg">
-
-<style>
-:root{--bg:#0e1424;--a:#22d3ee;--b:#8b5cf6;--t:#f8fafc;--m:#a5b0c5}
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--t);font-family:system-ui,sans-serif;line-height:1.6}
-header,section,footer{max-width:900px;margin:auto;padding:48px 20px;text-align:center}
-.logo{width:min(300px,75vw);mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(closest-side,#000 92%,transparent)}
-h1{font-size:clamp(1.8rem,7vw,3rem);letter-spacing:1px}
-.alt{color:var(--a);letter-spacing:4px;font-size:.9rem}
-h2{margin-bottom:20px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-p{color:var(--m)}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));text-align:left}
-.kart{border:1px solid #25304a;border-radius:14px;padding:20px;background:#131b30}
-.kart h3{color:var(--a);margin-bottom:6px}
-a.btn{display:inline-block;margin-top:16px;padding:12px 28px;border-radius:30px;background:linear-gradient(90deg,var(--a),var(--b));color:#0e1424;font-weight:700;text-decoration:none}
-footer{font-size:.85rem;color:var(--m)}
-html{scroll-behavior:smooth}
-nav{position:sticky;top:0;background:var(--bg);display:flex;flex-wrap:wrap;justify-content:center;gap:22px;padding:14px;border-bottom:1px solid #25304a;z-index:1}
-nav a{color:var(--t);text-decoration:none}
-section{scroll-margin-top:60px}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
 <nav>
-  <a href="#hakkimda">Hakkımda</a>
-  <a href="#projeler">Projeler</a>
-  <a href="#iletisim">İletişim</a>
+  <a href="hakkimda.html">Hakkımda</a>
+  <a href="projeler.html">Projeler</a>
+  <a href="iletisim.html">İletişim</a>
   <a href="https://github.com/Mustyck">GitHub</a>
 </nav>
-
-<header>
+<header class="ana">
   <img class="logo" src="logo.jpg" alt="Mustafa Çiçekli logosu">
   <h1>MUSTAFA ÇİÇEKLİ</h1>
   <div class="alt">YAZILIM &amp; YAPAY ZEKÂ</div>
 </header>
-
-<section id="hakkimda">
-  <h2>Hakkımda</h2>
-  <p>Merhaba, ben Mustafa. Yazılım ve yapay zekâ ile ilgileniyor, fikirlerimi projelere dönüştürüyorum.</p>
-</section>
-
-<section id="projeler">
-  <h2>Projeler</h2>
-
-  <div class="grid">
-
-    <div class="kart">
-      <h3>Satranç Oyunu</h3>
-      <img src="satranc.png" alt="Satranç Okulu oyun ekranı" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Satranç Okulu, satrancı öğrenmek ve oynamak için hazırladığım oyun. Bir taşa dokununca gidebileceği kareleri gösterir. Eğitim bölümünde taşları tek tek öğrenebilir, Kolay, Orta, Zor ve Pro seviyelerinde bilgisayara karşı oynayabilirsin. Arkadaşınla online oynamak için 5 haneli oyun kodunu paylaşman yeterli.</p>
-
-      <a class="btn" href="https://mustyck.github.io/Satran-okulu/">Oyna</a>
-
-      <a class="btn" href="https://github.com/mustyck/Satran-okulu/releases/latest/download/Satranc-Okulu.apk">
-        APK İndir
-      </a>
-    </div>
-
-    <div class="kart">
-      <h3>CihazZ</h3>
-      <img src="cihazz.png" alt="CihazZ simgesi" style="display:block;width:96px;margin:12px auto;border-radius:20px">
-      <p>CihazZ, Android telefonunun donanım bilgilerini tek ekranda gösteren uygulamam. Pil, kamera, işlemci, ekran kartı, RAM ve depolama, ekran, sistem ve sensör bilgilerini listeler.</p>
-
-      <a class="btn" href="CihazZ.apk" download>APK İndir</a>
-    </div>
-
-    <div class="kart">
-      <h3>Strateji Oyunu</h3>
-      <p>Krallık kurma ve bölge fethetme. (Yakında)</p>
-    </div>
-
-  </div>
-</section>
-
-<section id="iletisim">
-  <h2>İletişim</h2>
-  <p>Projelerimi GitHub'da takip edebilirsin.</p>
-  <a class="btn" href="https://github.com/Mustyck">GitHub</a>
-</section>
-
-<footer>© 2026 Mustafa Çiçekli</footer>
-
 </body>
 </html>
