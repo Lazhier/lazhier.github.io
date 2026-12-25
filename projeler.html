@@ -18,92 +18,104 @@
 <section id="projeler">
   <h2>Projeler</h2>
 
+  <div class="sekme" role="group" aria-label="Proje türü">
+    <button type="button" data-f="" aria-pressed="true">Tümü</button>
+    <button type="button" data-f="oyun" aria-pressed="false">Oyunlar</button>
+    <button type="button" data-f="uygulama" aria-pressed="false">Uygulamalar</button>
+    <button type="button" data-f="kurgu" aria-pressed="false">Kurgu</button>
+  </div>
+
   <div class="grid">
 
-    <div class="kart">
-      <h3>Satranç Oyunu</h3>
-      <img src="satranc.png" alt="Satranç Okulu oyun ekranı" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Satranç Okulu, satrancı öğrenmek ve oynamak için hazırladığım oyun. Bir taşa dokununca gidebileceği kareleri gösterir. Eğitim bölümünde taşları tek tek öğrenebilir, Kolay, Orta, Zor ve Pro seviyelerinde bilgisayara karşı oynayabilirsin. Arkadaşınla online oynamak için 5 haneli oyun kodunu paylaşman yeterli.</p>
+    <div class="kart" data-k="oyun">
+      <div class="ust"><img src="zombiex.png" alt="" loading="lazy"><div><h3>ZombieX</h3><p>Kamerayla oynanan zombi oyunu; tek başına ya da 4 kişiye kadar birlikte.</p></div></div>
+      <div class="dugme">
+      <a class="btn" href="https://mustyck.github.io/Zombiex/">Tarayıcıda Oyna</a>
+      </div>
+    </div>
 
+    <div class="kart" data-k="oyun">
+      <div class="ust"><img src="satranc.png" alt="" loading="lazy"><div><h3>Satranç Oyunu</h3><p>Satrancı öğren, bilgisayara ya da arkadaşına karşı oyna.</p></div></div>
+      <div class="dugme">
       <a class="btn" href="https://mustyck.github.io/Satran-okulu/">Oyna</a>
-
-      <a class="btn" href="https://github.com/mustyck/Satran-okulu/releases/latest/download/Satranc-Okulu.apk">
-        APK İndir
-      </a>
+      <a class="btn" href="https://github.com/mustyck/Satran-okulu/releases/latest/download/Satranc-Okulu.apk">APK İndir</a>
+      </div>
     </div>
 
-    <div class="kart">
-      <h3>CihazZ</h3>
-      <img src="cihazz.png" alt="CihazZ simgesi" style="display:block;width:96px;margin:12px auto;border-radius:20px">
-      <p>CihazZ, Android telefonunun ve Windows bilgisayarının donanım bilgilerini tek ekranda gösteren uygulamam. Pil, kamera, işlemci, ekran kartı, RAM ve depolama, ekran, sistem ve sensör bilgilerini listeler.</p>
-
-      <a class="btn" href="CihazZ.apk" download>APK İndir</a>
-
-      <a class="btn" href="CihazZ.exe" download>PC İndir</a>
+    <div class="kart" data-k="uygulama">
+      <div class="ust"><img src="kamera.png" alt="" loading="lazy"><div><h3>CameraX</h3><p>Yüzünü takip eden eğlenceli kamera efektleri.</p></div></div>
+      <div class="dugme">
+      <a class="btn" href="/CameraX/">Tarayıcıda Dene</a>
+      <a class="btn" href="https://github.com/mustyck/CameraX/releases/latest/download/CameraX.apk">APK İndir</a>
+      </div>
     </div>
 
-    <div class="kart">
-      <h3>Harita Atölyesi</h3>
-      <img src="harita.png" alt="Harita Atölyesi ekranı" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Harita Atölyesi, fantastik haritalar üretip düzenleyebildiğin bir araç. Kıyı, dağ, orman, nehir ve yol çizebilir, şehir ve köy ekleyebilir, hazır simgeleri fırça gibi haritaya dizebilirsin. Haritayı SVG, PNG veya proje dosyası olarak kaydedersin.</p>
-
-      <a class="btn" href="https://mustyck.github.io/FantasyMap/">Tarayıcıda Dene</a>
-
-      <a class="btn" href="https://github.com/mustyck/FantasyMap/releases/latest/download/Harita-Atolyesi.apk">
-        APK İndir
-      </a>
-
-      <a class="btn" href="https://github.com/mustyck/FantasyMap/releases/download/harita-exe-latest/Harita-Atolyesi.exe">
-        PC İndir
-      </a>
-    </div>
-
-    <div class="kart">
-      <h3>Fantastik Wiki Atölyesi</h3>
-      <img src="wiki.png" alt="Fantastik Wiki Atölyesi ekranı" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Hayal dünyan için Wikipedia tarzı bilgi kutuları hazırlayabildiğin bir araç. Karakter, krallık, yaratık ve büyülü eser şablonlarını rastgele oluşturur; yazıları, renkleri ve resmi değiştirip sonucu resim olarak indirebilirsin.</p>
-      <a class="btn" href="https://mustyck.github.io/FantasyMap/wiki/">Tarayıcıda Dene</a>
-    </div>
-
-    <div class="kart">
-      <h3>Roman Defteri</h3>
-      <img src="yazarpad.png" alt="Roman Defteri ekranı" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Romanını bölüm bölüm yazabileceğin not defteri; tarayıcıda ya da Android uygulaması olarak kullanabilirsin. Yazılarını A5 roman sayfaları halinde, otomatik sayfa numaralarıyla okuyabilir, birden fazla kitabı ayrı ayrı tutabilir ve PDF olarak dışa aktarabilirsin.</p>
+    <div class="kart" data-k="uygulama">
+      <div class="ust"><img src="yazarpad.png" alt="" loading="lazy"><div><h3>Roman Defteri</h3><p>Romanını bölüm bölüm yaz, PDF olarak dışa aktar.</p></div></div>
+      <div class="dugme">
       <a class="btn" href="https://mustyck.github.io/Yazar-pad/">Tarayıcıda Dene</a>
       <a class="btn" href="https://github.com/mustyck/Yazar-pad/releases/latest/download/Roman-Defteri.apk">APK İndir</a>
+      </div>
     </div>
 
-    <div class="kart"><h3>CameraX</h3><img src="kamera.png" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px"><p>Yüzünüzü takip eden eğlenceli efektlerle fotoğraf çekin: köpek, kedi, taç, gözlük ve daha fazlası.</p><a class="btn" href="/CameraX/">Tarayıcıda Dene</a> <a class="btn" href="https://github.com/mustyck/CameraX/releases/latest/download/CameraX.apk">APK İndir</a></div>
-
-    <div class="kart">
-      <h3>ZombieX</h3>
-      <img src="zombiex.png" alt="ZombieX oyun ekranı" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Kamerayla oynanan zombi oyunu: zombiler bulunduğun odada üstüne gelir. Bıçak, samuray kılıcı, tabanca, tüfek ve pompalı ile stage stage ilerlersin. Tek başına Kolay, Orta ve Zor seviyelerinde ya da 4 kişiye kadar kodla birlikte oynayabilirsin.</p>
-      <a class="btn" href="https://mustyck.github.io/Zombiex/">Tarayıcıda Oyna</a>
+    <div class="kart" data-k="uygulama">
+      <div class="ust"><img src="cihazz.png" alt="" loading="lazy"><div><h3>CihazZ</h3><p>Telefon ve bilgisayarın donanım bilgileri tek ekranda.</p></div></div>
+      <div class="dugme">
+      <a class="btn" href="CihazZ.apk" download>APK İndir</a>
+      <a class="btn" href="CihazZ.exe" download>PC İndir</a>
+      </div>
     </div>
 
-    <div class="kart">
-      <h3>Arkethra Dil Çeviri Asistanı</h3>
-      <img src="arkethra.png" alt="Arkethra mührü" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Türkçe cümleleri fantastik bir kadim dile çeviren araç. Kutsal kavramlar Hintçe, somut kavramlar Latince köklerden türetilir; yazdıkça çeviri anında görünür ve tek dokunuşla kopyalanır.</p>
-      <a class="btn" href="arkethra/">Tarayıcıda Dene</a>
+    <div class="kart" data-k="kurgu">
+      <div class="ust"><img src="harita.png" alt="" loading="lazy"><div><h3>Harita Atölyesi</h3><p>Fantastik haritalar üret ve düzenle.</p></div></div>
+      <div class="dugme">
+      <a class="btn" href="https://mustyck.github.io/FantasyMap/">Tarayıcıda Dene</a>
+      <a class="btn" href="https://github.com/mustyck/FantasyMap/releases/latest/download/Harita-Atolyesi.apk">APK İndir</a>
+      <a class="btn" href="https://github.com/mustyck/FantasyMap/releases/download/harita-exe-latest/Harita-Atolyesi.exe">PC İndir</a>
+      </div>
     </div>
 
-    <div class="kart">
-      <h3>ARKETHRA Kıtası Dil Dönüştürücü</h3>
-      <img src="arkethra-donusturucu.png" alt="ARKETHRA Dil Dönüştürücü" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Yazdığın Türkçe cümleleri ARKETHRA kıtasının kadim diline dönüştürür. Epik büyü metinlerinin özel karşılıkları vardır; yeni kelimeler hece kurallarıyla türetilir ve sonuç tek dokunuşla kopyalanır.</p>
-      <a class="btn" href="arkethra-donusturucu/">Tarayıcıda Dene</a>
+    <div class="kart" data-k="kurgu">
+      <div class="ust"><img src="wiki.png" alt="" loading="lazy"><div><h3>Fantastik Wiki Atölyesi</h3><p>Hayal dünyan için Wikipedia tarzı bilgi kutuları.</p></div></div>
+      <div class="dugme">
+      <a class="btn" href="https://mustyck.github.io/FantasyMap/wiki/">Tarayıcıda Dene</a>
+      </div>
     </div>
 
-    <div class="kart">
-      <h3>Karakter Oluşturucu</h3>
-      <img src="karakter.png" alt="Karakter Oluşturucu" style="display:block;width:100%;max-width:260px;margin:12px auto;border-radius:10px">
-      <p>Fantastik kitap yazanlar için hızlı karakter üretici. Tek dokunuşla isim, cinsiyet, ırk, doğum yılı, yaş ve kısa bir hikaye oluşturur; karakteri kopyalayıp notlarına ekleyebilirsin.</p>
+    <div class="kart" data-k="kurgu">
+      <div class="ust"><img src="karakter.png" alt="" loading="lazy"><div><h3>Karakter Oluşturucu</h3><p>Tek dokunuşla fantastik karakter ve hikayesi.</p></div></div>
+      <div class="dugme">
       <a class="btn" href="karakter/">Tarayıcıda Dene</a>
+      </div>
+    </div>
+
+    <div class="kart" data-k="kurgu">
+      <div class="ust"><img src="arkethra.png" alt="" loading="lazy"><div><h3>Arkethra Dil Çeviri Asistanı</h3><p>Türkçeyi Hintçe ve Latince köklü kadim dile çevirir.</p></div></div>
+      <div class="dugme">
+      <a class="btn" href="arkethra/">Tarayıcıda Dene</a>
+      </div>
+    </div>
+
+    <div class="kart" data-k="kurgu">
+      <div class="ust"><img src="arkethra-donusturucu.png" alt="" loading="lazy"><div><h3>ARKETHRA Kıtası Dil Dönüştürücü</h3><p>ARKETHRA kıtasının diline ve epik büyülerine dönüştürür.</p></div></div>
+      <div class="dugme">
+      <a class="btn" href="arkethra-donusturucu/">Tarayıcıda Dene</a>
+      </div>
     </div>
   </div>
 </section>
+<script>
+(function(){
+  var b=document.querySelectorAll('.sekme button'),k=document.querySelectorAll('.kart[data-k]');
+  function sec(f){
+    b.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.f===f)});
+    k.forEach(function(x){x.hidden=!!f&&x.dataset.k!==f});
+  }
+  b.forEach(function(x){x.onclick=function(){sec(x.dataset.f);history.replaceState(null,'',x.dataset.f?'#'+x.dataset.f:location.pathname)}});
+  var h=location.hash.slice(1);
+  if(['oyun','uygulama','kurgu'].indexOf(h)>=0)sec(h);
+})();
+</script>
 <footer>© 2026 Mustafa Çiçekli</footer>
 </body>
 </html>

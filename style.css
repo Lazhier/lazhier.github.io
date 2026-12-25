@@ -21,3 +21,17 @@ nav a[aria-current]{color:var(--a);font-weight:700}
 .ana{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px)}
 .ana .logo{align-self:center}
 nav{gap:6px 16px}
+
+/* projeler: sekmeler ve küçük kartlar */
+#projeler{padding-top:24px}
+.sekme{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.sekme button{flex:1 1 auto;max-width:160px;min-width:0;padding:10px 4px;border-radius:30px;border:1px solid #25304a;background:#131b30;color:var(--t);font:600 14px system-ui,sans-serif;cursor:pointer}
+.sekme button[aria-pressed=true]{background:linear-gradient(90deg,var(--a),var(--b));color:#0e1424;border-color:transparent}
+#projeler .kart[hidden]{display:none}
+#projeler .kart{padding:14px;display:flex;flex-direction:column}
+.ust{display:flex;gap:12px;align-items:flex-start}
+.ust img{width:72px;height:72px;flex:0 0 72px;object-fit:cover;border-radius:12px;background:#0e1424}
+.ust h3{font-size:1rem;line-height:1.3;margin-bottom:2px}
+.ust p{font-size:.88rem;line-height:1.45}
+.dugme{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+#projeler a.btn{margin:0;padding:8px 16px;font-size:.88rem}
