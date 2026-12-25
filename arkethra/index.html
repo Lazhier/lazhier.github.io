@@ -347,7 +347,7 @@
                     if(!word) return;
 
                     // Extract punctuation
-                    const punctuationMatch = word.match(/^([^\wğüşiöçĞÜŞİÖÇ]*)(.*?)([^\wğüşiöçĞÜŞİÖÇ]*)$/);
+                    const punctuationMatch = word.match(/^([^\wğüşıiöçĞÜŞİÖÇ]*)(.*?)([^\wğüşıiöçĞÜŞİÖÇ]*)$/);
                     let pfx = punctuationMatch ? punctuationMatch[1] : '';
                     let core = punctuationMatch ? punctuationMatch[2] : word;
                     let sfx = punctuationMatch ? punctuationMatch[3] : '';
@@ -414,7 +414,7 @@
                 if (hasSentenceCopula && translatedWords.length > 0) {
                     let lastIndex = translatedWords.length - 1;
                     let lastWord = translatedWords[lastIndex];
-                    const punctuationMatch = lastWord.match(/^([^\wğüşiöçĞÜŞİÖÇ]*)(.*?)([^\wğüşiöçĞÜŞİÖÇ]*)$/);
+                    const punctuationMatch = lastWord.match(/^([^\wğüşıiöçĞÜŞİÖÇ]*)(.*?)([^\wğüşıiöçĞÜŞİÖÇ]*)$/);
                     
                     if (punctuationMatch && punctuationMatch[3]) {
                         translatedWords[lastIndex] = punctuationMatch[1] + punctuationMatch[2];
