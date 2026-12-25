@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arkethra Dil Çeviri Asistanı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mystic: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            800: '#2e1065',
+                            900: '#1e1b4b',
+                            950: '#0c051f',
+                        },
+                        ambergold: '#f59e0b',
+                        crimson: '#e11d48'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Gothic & Runic Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;700&family=MedievalSharp&family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at center, #130624 0%, #040108 100%);
+            overflow-x: hidden;
+        }
+        .header-title {
+            font-family: 'Cinzel Decorative', serif;
+        }
+        .ancient-font {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.15em;
+        }
+        .runic-text {
+            font-family: 'MedievalSharp', cursive;
+        }
+        .glow-gold {
+            text-shadow: 0 0 12px rgba(245, 158, 11, 0.6), 0 0 24px rgba(245, 158, 11, 0.3);
+        }
+        .glow-crimson {
+            text-shadow: 0 0 12px rgba(225, 29, 72, 0.6), 0 0 24px rgba(225, 29, 72, 0.3);
+        }
+        /* Floating particles */
+        .rune-float {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.04;
+            font-family: 'MedievalSharp';
+            animation: floatUp 25s linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col relative pb-12">
+
+    <!-- Ambient Cosmic Runes -->
+    <div id="ambient-runes" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Header -->
+    <header class="relative z-10 w-full py-8 px-4 border-b border-purple-950/40 bg-black/50 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex flex-col items-center text-center">
+            <div class="relative mb-3">
+                <div class="absolute -inset-1.5 rounded-full bg-gradient-to-r from-ambergold to-crimson opacity-75 blur-md animate-pulse"></div>
+                <div class="relative bg-mystic-950 p-4 rounded-full border border-ambergold/40">
+                    <svg class="w-10 h-10 text-ambergold" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="animation: spin 30s linear infinite;">
+                        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5" />
+                        <path d="M50 5 L95 80 L5 80 Z" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M50 95 L95 20 L5 20 Z" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+                        <circle cx="50" cy="50" r="12" stroke="currentColor" stroke-width="2" fill="#0c051f" />
+                    </svg>
+                </div>
+            </div>
+            <h1 class="header-title text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-100 to-red-500 glow-gold tracking-widest">
+                ARKETHRA DİL ÇEVİRİ ASİSTANI
+            </h1>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-grow max-w-3xl w-full mx-auto px-4 mt-10 flex flex-col gap-6">
+        
+        <div class="bg-mystic-950/90 rounded-2xl border border-purple-900/60 p-6 shadow-2xl backdrop-blur-md relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-ambergold/60 to-transparent"></div>
+
+            <!-- Input Textarea -->
+            <div class="mb-5">
+                <label for="input-turkish" class="block text-xxs font-bold text-purple-300 uppercase tracking-widest mb-2">
+                    📜 Dönüştürülecek Türkçe Metin
+                </label>
+                <textarea id="input-turkish" rows="4" 
+                    class="w-full bg-mystic-950/95 border-2 border-purple-900/70 rounded-xl p-4 text-amber-100 placeholder-purple-800 focus:outline-none focus:border-ambergold transition resize-none text-base"
+                    placeholder="Örn: Hanulahmar şöyle dedi: Kan krallığın mührüdür"></textarea>
+            </div>
+
+            <!-- Output Display Section -->
+            <div class="mt-4">
+                <div class="relative bg-mystic-950 rounded-xl border border-ambergold/50 p-6 overflow-hidden">
+                    <!-- Ancient Aura behind output -->
+                    <div class="absolute -right-16 -bottom-16 w-36 h-36 rounded-full bg-crimson/5 blur-3xl pointer-events-none"></div>
+
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xxs text-amber-400 font-bold tracking-widest uppercase">MÜHRÜN SESİ (KADİM DİL)</span>
+                        <button onclick="copyTranslation()" class="text-xs text-purple-400 hover:text-ambergold flex items-center gap-1 transition">
+                            <span id="copy-btn-text">📋 Kopyala</span>
+                        </button>
+                    </div>
+
+                    <!-- Real Translation Output -->
+                    <div id="translated-output" class="ancient-font text-xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-400 glow-gold mb-3 leading-relaxed">
+                        Mabede fısıldamanızı bekliyorum...
+                    </div>
+
+                    <!-- Meaning Translation -->
+                    <div id="meaning-output" class="text-sm italic text-purple-300 border-t border-purple-900/60 pt-3">
+                        (-)
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Translation Engine Core -->
+    <script>
+        // Core Vocabulary Roots
+        const baseVocabulary = {
+            // Sacred / Abstract (Hintçe Kökenli -> reversed phonetic)
+            'kan': { type: 'sacred', origin: 'Rakta', transformed: 'Atkar' },
+            'mühür': { type: 'sacred', origin: 'Mudra', transformed: 'Rahum' },
+            'ruh': { type: 'sacred', origin: 'Atma', transformed: 'Amta' },
+            'kader': { type: 'sacred', origin: 'Bhagya', transformed: 'Aygabh' },
+            'yemin': { type: 'sacred', origin: 'Shapath', transformed: 'Tapash' },
+            'tanrı': { type: 'sacred', origin: 'Deva', transformed: 'Aved' },
+            'ilah': { type: 'sacred', origin: 'Deva', transformed: 'Aved' },
+            'lanet': { type: 'sacred', origin: 'Shraap', transformed: 'Paarsh' },
+            'aşk': { type: 'sacred', origin: 'Prem', transformed: 'Merp' },
+            'ölüm': { type: 'sacred', origin: 'Mrityu', transformed: 'Uytirm' },
+            'hayat': { type: 'sacred', origin: 'Jeevan', transformed: 'Naveej' },
+            'gece': { type: 'sacred', origin: 'Raat', transformed: 'Taar' },
+            'güneş': { type: 'sacred', origin: 'Surya', transformed: 'Ayrus' },
+            'ışık': { type: 'sacred', origin: 'Prakash', transformed: 'Sakar' },
+            'karanlık': { type: 'sacred', origin: 'Andhera', transformed: 'Arehdna' },
+            
+            // Concrete / Social (Latince Kökenli -> reversed letter-by-letter)
+            'krallık': { type: 'concrete', origin: 'Regnum', transformed: 'Munger' },
+            'yasa': { type: 'concrete', origin: 'Lex', transformed: 'Xel' },
+            'şehir': { type: 'concrete', origin: 'Urbs', transformed: 'Sbru' },
+            'ordu': { type: 'concrete', origin: 'Exercitus', transformed: 'Suticrexe' },
+            'taç': { type: 'concrete', origin: 'Corona', transformed: 'Anoroc' },
+            'kılıç': { type: 'concrete', origin: 'Gladius', transformed: 'Suidalg' },
+            'kule': { type: 'concrete', origin: 'Turris', transformed: 'Sirrut' },
+            'kitap': { type: 'concrete', origin: 'Liber', transformed: 'Rebil' },
+            'savaş': { type: 'concrete', origin: 'Bellum', transformed: 'Mulleb' },
+            'barış': { type: 'concrete', origin: 'Pax', transformed: 'Xap' },
+            'taht': { type: 'concrete', origin: 'Thronus', transformed: 'Sunorht' },
+            'demir': { type: 'concrete', origin: 'Ferrum', transformed: 'Murref' },
+            'ateş': { type: 'concrete', origin: 'Ignis', transformed: 'Singi' },
+            'su': { type: 'concrete', origin: 'Aqua', transformed: 'Auqa' },
+            'toprak': { type: 'concrete', origin: 'Terra', transformed: 'Arret' },
+            'altın': { type: 'concrete', origin: 'Aurum', transformed: 'Murua' },
+            'gümüş': { type: 'concrete', origin: 'Argentum', transformed: 'Mutnegra' }
+        };
+
+        // Comprehensive Inflection mapping to correctly resolve roots for Turkish grammar forms
+        const rootLookupTable = {
+            'kan': 'kan', 'kanı': 'kan', 'kanıdır': 'kan', 'kanın': 'kan', 'kanından': 'kan', 'kandır': 'kan', 'kana': 'kan', 'kanda': 'kan',
+            'mühür': 'mühür', 'mührü': 'mühür', 'mührüdür': 'mühür', 'mühürler': 'mühür', 'mührün': 'mühür', 'mühürdür': 'mühür', 'mührünü': 'mühür',
+            'ruh': 'ruh', 'ruhu': 'ruh', 'ruhudur': 'ruh', 'ruhun': 'ruh', 'ruhundan': 'ruh', 'ruhtur': 'ruh', 'ruha': 'ruh',
+            'kader': 'kader', 'kaderi': 'kader', 'kaderidir': 'kader', 'kaderin': 'kader', 'kaderle': 'kader', 'kaderdir': 'kader',
+            'yemin': 'yemin', 'yemini': 'yemin', 'yeminidir': 'yemin', 'yeminin': 'yemin', 'yeminle': 'yemin', 'yemindir': 'yemin',
+            'tanrı': 'tanrı', 'tanrısı': 'tanrı', 'tanrısıdır': 'tanrı', 'tanrının': 'tanrı', 'tanrıdır': 'tanrı', 'ilah': 'tanrı', 'ilahı': 'tanrı',
+            'lanet': 'lanet', 'laneti': 'lanet', 'lanetidir': 'lanet', 'lanetin': 'lanet', 'lanettir': 'lanet', 'lanetli': 'lanet',
+            'krallık': 'krallık', 'krallığı': 'krallık', 'krallığın': 'krallık', 'krallığıdır': 'krallık', 'krallıktır': 'krallık',
+            'yasa': 'yasa', 'yasası': 'yasa', 'yasasıdır': 'yasa', 'yasanın': 'yasa', 'yasadır': 'yasa',
+            'şehir': 'şehir', 'şehri': 'şehir', 'şehridir': 'şehir', 'şehrin': 'şehir', 'şehirdir': 'şehir',
+            'ordu': 'ordu', 'ordusu': 'ordu', 'ordusudur': 'ordu', 'ordunun': 'ordu', 'ordular': 'ordu', 'ordudur': 'ordu',
+            'taç': 'taç', 'tacı': 'taç', 'tacıdır': 'taç', 'tacın': 'taç', 'taçtır': 'taç',
+            'kılıç': 'kılıç', 'kılıcı': 'kılıç', 'kılıcıdır': 'kılıç', 'kılıcın': 'kılıç', 'kılıçtır': 'kılıç',
+            'barış': 'barış', 'barışı': 'barış', 'barışıdır': 'barış', 'barışın': 'barış', 'barıştır': 'barış',
+            'savaş': 'savaş', 'savaşı': 'savaş', 'savaşıdır': 'savaş', 'savaşın': 'savaş', 'savaştır': 'savaş'
+        };
+
+        // Grammar & common connector translations
+        const grammarTranslations = {
+            've': 'at',
+            'ile': 'sahas',
+            'veya': 'av',
+            'ki': 'at',
+            'bu': 'et',
+            'o': 'ta',
+            'şu': 'as',
+            'her': 'avras',
+            'bir': 'eka',
+            'asla': 'na',
+            'şöyle': 'aahtat',
+            'dedi': 'atku',
+            'söyledi': 'atku'
+        };
+
+        window.onload = function() {
+            setupLiveTranslation();
+            createAmbientEffects();
+        }
+
+        function toggleSidebarTab(tabId) {
+            const tabs = ['dictionary', 'laws'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`view-${t}`);
+                const tabBtn = document.getElementById(`tab-${t}`);
+                if (t === tabId) {
+                    el.classList.remove('hidden');
+                    tabBtn.className = "py-1.5 text-xs font-bold rounded bg-ambergold text-mystic-950 shadow-md";
+                } else {
+                    el.classList.add('hidden');
+                    tabBtn.className = "py-1.5 text-xs font-bold rounded text-purple-300 hover:text-ambergold";
+                }
+            });
+        }
+
+        function applySample(text) {
+            document.getElementById('input-turkish').value = text;
+            executeTranslation();
+        }
+
+        function setupLiveTranslation() {
+            const input = document.getElementById('input-turkish');
+            input.addEventListener('input', () => {
+                if(input.value.trim().length > 0) {
+                    executeTranslation();
+                } else {
+                    document.getElementById('translated-output').innerText = "Mabede fısıldamanızı bekliyorum...";
+                    document.getElementById('meaning-output').innerText = "(-)";
+                }
+            });
+        }
+
+        // Clean punctuation helper
+        function cleanWordString(str) {
+            return str.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g, "");
+        }
+
+        // Kelimeyi önce olduğu gibi, sonra ekleri tek tek atarak sözlükte arar (ğ→k gibi yumuşamalar dahil)
+        function findRoot(word) {
+            const has = w => Object.prototype.hasOwnProperty.call(rootLookupTable, w) || Object.prototype.hasOwnProperty.call(baseVocabulary, w);
+            const soft = { 'ğ': 'k', 'b': 'p', 'c': 'ç', 'd': 't' };
+            const ending = /(dir|dır|dur|dür|tir|tır|tur|tür|lar|ler|nın|nin|nun|nün|dan|den|tan|ten|yla|yle|ın|in|un|ün|yı|yi|yu|yü|ya|ye|da|de|ta|te|la|le|ı|i|u|ü|a|e)$/;
+            let w = word;
+            for (let i = 0; i < 4 && w.length >= 2; i++) {
+                if (has(w)) return w;
+                const hard = w.slice(0, -1) + (soft[w.slice(-1)] || w.slice(-1));
+                if (i > 0 && has(hard)) return hard;
+                const next = w.replace(ending, "");
+                if (next === w) break;
+                w = next;
+            }
+            return null;
+        }
+
+        // Complete Suffix-Stripper to identify the true root of any Turkish word
+        function stemTurkishWord(word) {
+            let clean = cleanWordString(word).toLocaleLowerCase('tr').trim();
+            let isCopula = false;
+
+            // Detect copula/predicate suffixes (Kural 4: "dir/dır" triggers "Hai")
+            const copulaPatterns = /(dir|dır|dur|dür|tir|tır|tur|tür)$/;
+            if (copulaPatterns.test(clean)) {
+                const checkedRoot = clean.replace(copulaPatterns, "");
+                // If it resolves to a valid dictionary root, mark copula
+                if (rootLookupTable[checkedRoot] || baseVocabulary[checkedRoot] || grammarTranslations[checkedRoot]) {
+                    isCopula = true;
+                    clean = checkedRoot;
+                } else {
+                    // Try dynamic check
+                    isCopula = true;
+                    clean = checkedRoot;
+                }
+            }
+
+            // Clean common Turkish noun possessive & case endings step-by-step
+            const suffixes = /(lar|ler|ın|in|un|ün|nın|nin|nun|nün|ı|i|u|ü|yı|yi|yu|yü|a|e|ya|ye|da|de|ta|te|dan|den|tan|ten|la|le|yla|yle)$/;
+            let iterations = 0;
+            while (suffixes.test(clean) && iterations < 2) {
+                const candidate = clean.replace(suffixes, "");
+                if (candidate.length >= 2) {
+                    clean = candidate;
+                }
+                iterations++;
+            }
+
+            return { root: clean, isCopula };
+        }
+
+        // Master Translation Function
+        function executeTranslation() {
+            const rawInput = document.getElementById('input-turkish').value;
+            if(!rawInput.trim()) return;
+
+            const specialNames = ["hanulahmar", "tahzen", "mardek", "tharun"];
+
+            function isSpecial(word) {
+                const clean = cleanWordString(word).toLowerCase();
+                return specialNames.includes(clean);
+            }
+
+            const lines = rawInput.split('\n');
+            let finalTranslation = [];
+            let finalMeaning = [];
+            let analysisRecords = [];
+
+            lines.forEach(line => {
+                if(!line.trim()) return;
+
+                // Handle speaker colon logic (e.g., "Hanulahmar şöyle dedi:")
+                let speaker = "";
+                let speech = line;
+
+                const speakerMatch = line.match(/^([^:]+):(.*)$/);
+                if (speakerMatch) {
+                    speaker = speakerMatch[1].trim();
+                    speech = speakerMatch[2].trim();
+                } else if (line.toLowerCase().includes("şöyle dedi:")) {
+                    const parts = line.split(/şöyle dedi:/i);
+                    speaker = parts[0].trim();
+                    speech = parts[1].trim();
+                }
+
+                const words = speech.split(/\s+/);
+                let translatedWords = [];
+                let hasSentenceCopula = false;
+
+                words.forEach(word => {
+                    if(!word) return;
+
+                    // Extract punctuation
+                    const punctuationMatch = word.match(/^([^\wğüşiöçĞÜŞİÖÇ]*)(.*?)([^\wğüşiöçĞÜŞİÖÇ]*)$/);
+                    let pfx = punctuationMatch ? punctuationMatch[1] : '';
+                    let core = punctuationMatch ? punctuationMatch[2] : word;
+                    let sfx = punctuationMatch ? punctuationMatch[3] : '';
+
+                    let cleanCore = core.toLocaleLowerCase('tr');
+                    const isCapitalized = core && core[0] === core[0].toUpperCase() && core[0] !== core[0].toLowerCase();
+
+                    // Apply stemmer
+                    const stemResult = stemTurkishWord(core);
+                    let root = findRoot(cleanCore) || stemResult.root;
+                    if(stemResult.isCopula) hasSentenceCopula = true;
+
+                    let finalTranslationWord = "";
+                    let originInfo = "Sentez";
+                    let rootType = "Bilinmeyen";
+
+                    // Decision Matrix
+                    if (isSpecial(core) || (isCapitalized && words.indexOf(word) > 0 && !rootLookupTable[cleanCore])) {
+                        // Kural 1: Special name or capitalized inner noun is preserved
+                        finalTranslationWord = core;
+                        originInfo = "Korunan İsim";
+                        rootType = "Özel İsim";
+                    } else if (grammarTranslations[cleanCore]) {
+                        // Matches a grammar connective directly
+                        finalTranslationWord = grammarTranslations[cleanCore];
+                        originInfo = "Kozmik Dil Bilgisi";
+                        rootType = "Bağlaç/Yardımcı";
+                    } else if (rootLookupTable[root]) {
+                        // Matches an inflected root
+                        const resolvedBase = rootLookupTable[root];
+                        finalTranslationWord = baseVocabulary[resolvedBase].transformed;
+                        originInfo = baseVocabulary[resolvedBase].origin;
+                        rootType = baseVocabulary[resolvedBase].type === 'sacred' ? 'Hint (Kutsal)' : 'Latin (Somut)';
+                    } else if (baseVocabulary[root]) {
+                        // Direct match
+                        finalTranslationWord = baseVocabulary[root].transformed;
+                        originInfo = baseVocabulary[root].origin;
+                        rootType = baseVocabulary[root].type === 'sacred' ? 'Hint (Kutsal)' : 'Latin (Somut)';
+                    } else {
+                        // Dynamic generation ensures NO word is left in Turkish
+                        const isSacredType = (root.length % 2 !== 0);
+                        finalTranslationWord = generateSynthesizedWord(root, isSacredType);
+                        originInfo = isSacredType ? "Sanskrit-Takla" : "Latin-Ters";
+                        rootType = isSacredType ? "Sentez (Kutsal)" : "Sentez (Somut)";
+                    }
+
+                    // Preserve capitalization style
+                    if (isCapitalized && !isSpecial(core)) {
+                        finalTranslationWord = finalTranslationWord.charAt(0).toUpperCase() + finalTranslationWord.slice(1);
+                    }
+
+                    translatedWords.push(pfx + finalTranslationWord + sfx);
+
+                    // Record analysis
+                    analysisRecords.push({
+                        input: core,
+                        root: root,
+                        type: rootType,
+                        translated: finalTranslationWord
+                    });
+                });
+
+                // Kural 4: Append copula seal "Hai" safely if detected
+                if (hasSentenceCopula && translatedWords.length > 0) {
+                    let lastIndex = translatedWords.length - 1;
+                    let lastWord = translatedWords[lastIndex];
+                    const punctuationMatch = lastWord.match(/^([^\wğüşiöçĞÜŞİÖÇ]*)(.*?)([^\wğüşiöçĞÜŞİÖÇ]*)$/);
+                    
+                    if (punctuationMatch && punctuationMatch[3]) {
+                        translatedWords[lastIndex] = punctuationMatch[1] + punctuationMatch[2];
+                        translatedWords.push("Hai" + punctuationMatch[3]);
+                    } else {
+                        translatedWords.push("Hai");
+                    }
+                }
+
+                // Render sentence format
+                const completeSentence = translatedWords.join(" ");
+                if (speaker) {
+                    finalTranslation.push(`${speaker}: ${completeSentence}`);
+                    finalMeaning.push(`("${speech.charAt(0).toUpperCase() + speech.slice(1)}.")`);
+                } else {
+                    finalTranslation.push(completeSentence);
+                    finalMeaning.push(`("${speech.charAt(0).toUpperCase() + speech.slice(1)}.")`);
+                }
+            });
+
+            // Update DOM
+            document.getElementById('translated-output').innerHTML = finalTranslation.join("<br>");
+            document.getElementById('meaning-output').innerHTML = finalMeaning.join("<br>");
+        }
+
+        // Dynamically synthesize a high-quality ancient word for undefined words to avoid any Turkish leftovers
+        function generateSynthesizedWord(turkishWord, isSacred) {
+            let hash = 0;
+            for (let i = 0; i < turkishWord.length; i++) {
+                hash = turkishWord.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            hash = Math.abs(hash);
+
+            if (isSacred) {
+                // Hintçe / Sanskrit phonetic Takla (reversed phonetics)
+                const pre = ["vi", "na", "bha", "ji", "ka", "ra", "ma", "sha", "am", "ut"];
+                const mid = ["tm", "kt", "dr", "gy", "sh", "p", "v", "th"];
+                const sfx = ["a", "am", "as", "un", "ur", "is", "ee"];
+
+                const selected = pre[hash % pre.length] + mid[(hash >> 2) % mid.length] + sfx[(hash >> 4) % sfx.length];
+                return selected.split('').reverse().join('').replace(/rr/g, "r").replace(/kk/g, "k");
+            } else {
+                // Latin phoneme reversal
+                const roots = ["modus", "astrum", "belli", "civita", "corona", "lumen", "arcanum", "dominus"];
+                const suffix = ["us", "um", "is", "am", "es"];
+
+                const selected = roots[hash % roots.length] + suffix[(hash >> 3) % suffix.length];
+                return selected.split('').reverse().join('');
+            }
+        }
+
+        function drawAnalysisTable(records) {
+            const tbody = document.getElementById('analysis-table-body');
+            tbody.innerHTML = "";
+
+            records.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2 text-purple-200 font-semibold">${r.input}</td>
+                    <td class="py-2 text-amber-300 italic">${r.root}</td>
+                    <td class="py-2"><span class="px-1.5 py-0.5 rounded text-[10px] bg-purple-950 text-purple-300 border border-purple-900">${r.type}</span></td>
+                    <td class="py-2 font-bold text-ambergold ancient-font text-xs">${r.translated}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function drawDictionary() {
+            const results = document.getElementById('dict-results');
+            results.innerHTML = "";
+            const search = document.getElementById('dict-search').value.toLowerCase();
+
+            const words = Object.keys(baseVocabulary).sort();
+
+            words.forEach(w => {
+                const info = baseVocabulary[w];
+                if (search && !w.includes(search) && !info.transformed.toLowerCase().includes(search)) return;
+
+                const card = document.createElement('div');
+                card.className = "bg-purple-950/40 border border-purple-900/50 rounded-lg p-2 flex justify-between items-center hover:border-ambergold/40 transition";
+                
+                const badge = info.type === 'sacred' 
+                    ? '<span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-pink-950 text-pink-300">KUTSAL (HİNT)</span>' 
+                    : '<span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-blue-950 text-blue-300">SOMUT (LATİN)</span>';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span class="font-bold text-amber-300 capitalize">${w}</span>
+                            ${badge}
+                        </div>
+                        <span class="text-[9px] text-purple-400">Köken: ${info.origin}</span>
+                    </div>
+                    <span class="ancient-font text-xs font-black text-ambergold">${info.transformed}</span>
+                `;
+                results.appendChild(card);
+            });
+        }
+
+        function copyTranslation() {
+            const outText = document.getElementById('translated-output').innerText;
+            const meanText = document.getElementById('meaning-output').innerText;
+            const fullText = `${outText}\n${meanText}`;
+
+            const temp = document.createElement('textarea');
+            temp.value = fullText;
+            document.body.appendChild(temp);
+            temp.select();
+            
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById('copy-btn-text');
+                btn.innerText = "✨ Mühürlendi!";
+                setTimeout(() => { btn.innerText = "📋 Kopyala"; }, 2000);
+            } catch (err) {
+                console.error(err);
+            } finally {
+                document.body.removeChild(temp);
+            }
+        }
+
+        function createAmbientEffects() {
+            const runes = ['🔮', '⚡', '🌙', '⚜️', '❈', '⚔', '🔥', '✦', '❂'];
+            const container = document.getElementById('ambient-runes');
+            for(let i = 0; i < 15; i++) {
+                const r = document.createElement('div');
+                r.className = 'rune-float';
+                r.innerText = runes[Math.floor(Math.random() * runes.length)];
+                r.style.left = `${Math.random() * 100}vw`;
+                r.style.animationDelay = `${Math.random() * 20}s`;
+                r.style.fontSize = `${Math.random() * 12 + 12}px`;
+                container.appendChild(r);
+            }
+        }
+    </script>
+</body>
+</html>
