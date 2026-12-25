@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARKETHRA Kıtası Dil Dönüştürücü</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .ancient-text {
+            font-family: 'Cinzel', serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
+
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 space-y-6">
+        
+        <!-- Logolu Başlık Alanı -->
+        <div class="text-center pb-2 flex flex-col items-center">
+            <!-- ARKETHRA Logosu (Yükleme hatası korumalı) -->
+            <img id="logoImg" src="36404.jpg" alt="ARKETHRA" 
+                 class="w-full max-w-lg h-auto object-contain mb-4 rounded-lg select-none block" 
+                 onerror="handleLogoError(this)">
+            
+            <!-- Logo yüklenemezse görünecek yedek şık başlık -->
+            <div id="fallbackTitle" class="hidden mb-4">
+                <h2 class="text-3xl font-bold tracking-widest text-slate-900 ancient-text">ARKETHRA</h2>
+            </div>
+            
+            <h1 class="text-xs uppercase tracking-widest text-slate-400 font-semibold font-sans mt-1">ARKETHRA kıtası dil dönüştürücü</h1>
+        </div>
+
+        <!-- Metin Giriş Alanı -->
+        <div class="space-y-2">
+            <textarea id="inputText" 
+                class="w-full h-48 p-4 bg-slate-50/50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all text-sm resize-none placeholder-slate-400 text-slate-700" 
+                placeholder="Çevrilecek cümleyi buraya yazın..."></textarea>
+        </div>
+
+        <!-- Çevir Butonu -->
+        <button id="transformBtn" onclick="processTranslation()" 
+            class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 px-6 rounded-xl transition-all duration-150 active:scale-[0.98] text-sm tracking-wide">
+            Çevir
+        </button>
+
+        <!-- Çıktı ve Sonuç Alanı -->
+        <div id="outputWrapper" class="hidden border-t border-slate-100 pt-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <span class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Çeviri Sonucu</span>
+                <button onclick="copyOutput()" id="copyBtn" class="text-xs text-slate-500 hover:text-slate-900 transition-all font-medium">
+                    Kopyala
+                </button>
+            </div>
+            
+            <div class="bg-slate-50/80 rounded-xl p-5 border border-slate-100">
+                <p id="outputText" class="text-slate-950 font-medium text-base sm:text-lg leading-relaxed ancient-text tracking-wide whitespace-pre-line"></p>
+                <p id="subText" class="text-slate-400 italic text-xs mt-3 border-t border-slate-200/50 pt-2"></p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT ÇEVİRİ MOTORU -->
+    <script>
+        // Akıllı Logo Hata Yönetimi
+        function handleLogoError(img) {
+            // Eğer doğrudan "36404.jpg" olarak yüklenemediyse alternatif yolları dene
+            if (!img.dataset.retryCount) {
+                img.dataset.retryCount = "1";
+                img.src = "./36404.jpg"; // Relative path dene
+            } else if (img.dataset.retryCount === "1") {
+                img.dataset.retryCount = "2";
+                // Iframe ve parent klasör uyuşmazlığına karşı tam path çözümü
+                const currentPath = window.location.pathname;
+                const dirPath = currentPath.substring(0, currentPath.lastIndexOf('/'));
+                img.src = dirPath + "/36404.jpg";
+            } else {
+                // Görsel hiçbir şekilde yüklenemezse şık yedek başlığı aktif et
+                img.style.display = 'none';
+                document.getElementById('fallbackTitle').classList.remove('hidden');
+            }
+        }
+
+        // Mükemmel Eşleşme İçin Tam Metin Şablonu
+        const EPİK_METİN_TÜRKÇE = `Kırılan kemik onarılsın!
+Dökülen kan dönüşsün!
+Et, zırhın olsun!
+Acı sizi beslesin, korku sizi güçlendirsin!
+
+Ey Demir ve Ateşin Ruhu, bedenlerine sığınak ol! Et, senin için kalkan; kemik, senin için kılıç olsun.
+Şimdi kalk!
+Ayağa kalk, ey yenilmez muhafız!
+Artık sizin için ne uyku var, ne korku, ne de ölüm!
+Yenilmezliğiniz, BENİM SÖZÜMÜN gücüdür!
+Hizmetiniz, SONSUZLUĞUN ta kendisidir!
+İTAAT ET! SAVAŞ! VE ASLA YENİLME!
+
+ZİNHARUUUUU`;
+
+        const EPİK_METİN_ORİJİNAL = `Nal ak Kimeun Nıl ak! Ne lüun Atkar Nü sun! Teak, Nıh run Nus lak! Icaun zi ak Ni sun, Ukro ak zisun Nisra ak! Yeun Rime ak Te Nişe ak Uhurun, Enir ak Kan nun Lor ak! Teun, Nin ak Niç un Nak ak; Kim un, Nin ak Niç un Çıl ak Nus un id ak Klak un! Rüdüun! Zin ak, Nuj un kut ak Ri dun! Taa ak Teun! Ru ak! Te Alsaak Eml̇un!
+
+ZİNHARUUUUU`;
+
+        // Tekil cümlelerin birebir eşleşme tablosu
+        const SENTENCE_MAP = {
+            "kırılan kemik onarılsın!": "Nal ak Kimeun Nıl ak!",
+            "dökülen kan dönüşsün!": "Ne lüun Atkar Nü sun!",
+            "et, zırhın olsun!": "Teak, Nıh run Nus lak!",
+            "acı sizi beslesin, korku sizi güçlendirsin!": "Icaun zi ak Ni sun, Ukro ak zisun Nisra ak!",
+            "ey demir ve ateşin ruhu, bedenlerine sığınak ol!": "Yeun Rime ak Te Nişe ak Uhurun, Enir ak Kan nun Lor ak!",
+            "et, senin için kalkan; kemik, senin için kılıç olsun.": "Teun, Nin ak Niç un Nak ak; Kim un, Nin ak Niç un Çıl ak Nus un id ak Klak un!",
+            "şimdi kalk!": "id ak Klak un!",
+            "ayağa kalk, ey yenilmez muhafız!": "Rüdüun!",
+            "yenilmezliğiniz, benim sözümün gücüdür!": "Zin ak, Nuj un kut ak Ri dun!",
+            "itaat et!": "Taa ak Teun!",
+            "savaş!": "Ru ak!",
+            "ve asla yenilme!": "Te Alsaak Eml̇un!",
+            "zinharuuuuu": "ZİNHARUUUUU"
+        };
+
+        // Sözlük kelime tablosu
+        const ZINHARU_WORD_MAP = {
+            "kırılan": "Nal ak",
+            "kemik": "Kimeun",
+            "onarılsın": "Nıl ak",
+            "dökülen": "Ne lüun",
+            "kan": "Atkar",
+            "dönüşsün": "Nü sun",
+            "et": "Teak",
+            "zırhın": "Nıh run",
+            "olsun": "Nus lak",
+            "acı": "Icaun",
+            "sizi": "zi ak",
+            "beslesin": "Ni sun",
+            "korku": "Ukro ak",
+            "güçlendirsin": "Nisra ak",
+            "ey": "Yeun",
+            "demir": "Rime ak",
+            "ve": "Te",
+            "ateşin": "Nişe ak",
+            "ruhu": "Uhurun",
+            "bedenlerine": "Enir ak",
+            "sığınak": "Kan nun",
+            "ol": "Lor ak",
+            "senin": "Nin ak",
+            "için": "Niç un",
+            "kalkan": "Nak ak",
+            "kılıç": "Çıl ak",
+            "şimdi": "id ak",
+            "kalk": "Klak un",
+            "ayağa": "Rüdüun",
+            "benim": "Zin ak",
+            "sözümün": "Nuj un",
+            "gücüdür": "kut ak",
+            "yenilmez": "kut ak",
+            "muhafız": "Ri dun",
+            "itaat": "Taa ak",
+            "et": "Teun",
+            "savaş": "Ru ak",
+            "ve": "Te",
+            "asla": "Alsaak",
+            "yenilme": "Eml̇un",
+            "zinharuuuuu": "ZİNHARUUUUU"
+        };
+
+        // Algoritmik Hece Dönüştürücü (Yeni kelimeler için)
+        function generateProceduralWord(word, index) {
+            if (word.length <= 2) {
+                let rev = word.split("").reverse().join("");
+                return index % 2 === 0 ? rev + "ak" : rev + "un";
+            }
+
+            let rev = word.split("").reverse().join("")
+                .toLocaleLowerCase('tr')
+                .replace(/ğ/g, "u")
+                .replace(/ç/g, "ç")
+                .replace(/ş/g, "ş")
+                .replace(/ı/g, "ı")
+                .replace(/ö/g, "ö")
+                .replace(/ü/g, "ü");
+
+            let halfLen = Math.ceil(rev.length / 2) + 1;
+            let base = rev.substring(0, halfLen);
+
+            base = base.replace(/([bcdfghjklmnprstvyzçşğ])\1+/g, "$1");
+
+            if (index % 2 === 0) {
+                return base + " ak";
+            } else {
+                return base + "un";
+            }
+        }
+
+        // Ana Çeviri Fonksiyonu
+        function processTranslation() {
+            const rawText = document.getElementById("inputText").value.trim();
+            const outputWrapper = document.getElementById("outputWrapper");
+            const outputText = document.getElementById("outputText");
+            const subText = document.getElementById("subText");
+
+            if (!rawText) {
+                outputWrapper.classList.add("hidden");
+                return;
+            }
+
+            // Normalizasyon ve Karşılaştırma
+            const normalizedInput = rawText.replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr');
+            const normalizedEpik = EPİK_METİN_TÜRKÇE.replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr');
+
+            // 1. Durum: Tam Epik Metin Eşleşmesi
+            if (normalizedInput === normalizedEpik) {
+                outputText.innerHTML = EPİK_METİN_ORİJİNAL;
+                subText.innerHTML = `(${rawText.replace(/\n/g, " | ")})`;
+                outputWrapper.classList.remove("hidden");
+                return;
+            }
+
+            // 2. Durum: Satır satır veya cümle cümle tam eşleşme kontrolü
+            const lines = rawText.split('\n');
+            let translatedLines = [];
+
+            for (let line of lines) {
+                let cleanLine = line.trim();
+                if (!cleanLine) {
+                    translatedLines.push("");
+                    continue;
+                }
+
+                let lowerLine = cleanLine.toLocaleLowerCase('tr').replace(/[.,:;!?]/g, "").trim();
+                let matchedSentence = false;
+
+                // Cümle bazlı eşleştirme araması
+                for (let key in SENTENCE_MAP) {
+                    let cleanKey = key.replace(/[.,:;!?]/g, "").trim();
+                    if (lowerLine === cleanKey) {
+                        translatedLines.push(SENTENCE_MAP[key]);
+                        matchedSentence = true;
+                        break;
+                    }
+                }
+
+                if (matchedSentence) continue;
+
+                // Eğer tüm cümle eşleşmediyse kelime kelime çevir
+                const regex = /([a-zA-ZÇŞĞÜÖİçşğüöı]+)|([^a-zA-ZÇŞĞÜÖİçşğüöı\s]+)/g;
+                let matches = [];
+                let match;
+                while ((match = regex.exec(cleanLine)) !== null) {
+                    matches.push(match[0]);
+                }
+
+                let translatedWords = [];
+                let mühürIndex = 0;
+
+                for (let i = 0; i < matches.length; i++) {
+                    let token = matches[i];
+
+                    if (!/[a-zA-ZÇŞĞÜÖİçşğüöı]/.test(token)) {
+                        translatedWords.push(token);
+                        continue;
+                    }
+
+                    const cleanWord = token.toLocaleLowerCase('tr');
+                    let processedTranslation = "";
+
+                    if (ZINHARU_WORD_MAP[cleanWord] !== undefined) {
+                        processedTranslation = ZINHARU_WORD_MAP[cleanWord];
+                        
+                        // Dinamik hece sırasına göre kelime varyasyonları
+                        if (cleanWord === "olsun") {
+                            processedTranslation = (mühürIndex % 2 === 0) ? "Nus lak" : "Nus un";
+                        } else if (cleanWord === "et") {
+                            processedTranslation = (mühürIndex % 2 === 0) ? "Teak" : "Teun";
+                        } else if (cleanWord === "sizi") {
+                            processedTranslation = (mühürIndex % 2 === 0) ? "zi ak" : "zisun";
+                        } else if (cleanWord === "ey") {
+                            processedTranslation = (mühürIndex % 2 === 0) ? "Yeun" : "Nuj un";
+                        } else if (cleanWord === "kalk") {
+                            processedTranslation = (mühürIndex % 2 === 0) ? "Zin ak" : "Klak un";
+                        }
+                    } else {
+                        processedTranslation = generateProceduralWord(cleanWord, mühürIndex);
+                    }
+
+                    const isCapitalized = token[0] === token[0].toUpperCase();
+                    const isAllUppercase = token === token.toUpperCase() && token.length > 1;
+
+                    if (isAllUppercase) {
+                        processedTranslation = processedTranslation.toUpperCase();
+                    } else if (isCapitalized) {
+                        processedTranslation = processedTranslation.charAt(0).toUpperCase() + processedTranslation.slice(1);
+                    }
+
+                    translatedWords.push(processedTranslation);
+                    mühürIndex++;
+                }
+
+                translatedLines.push(translatedWords.join(" ").replace(/\s+([.,:;!?])/g, "$1"));
+            }
+
+            let result = translatedLines.join("\n");
+            outputText.innerHTML = result;
+            subText.innerHTML = `(${rawText.replace(/\n/g, " | ")})`;
+            outputWrapper.classList.remove("hidden");
+        }
+
+        // Kopyalama Fonksiyonu
+        function copyOutput() {
+            const textToCopy = document.getElementById("outputText").innerText;
+            if (!textToCopy) return;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const copyBtn = document.getElementById("copyBtn");
+            copyBtn.innerText = "Kopyalandı!";
+            setTimeout(() => {
+                copyBtn.innerText = "Kopyala";
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
