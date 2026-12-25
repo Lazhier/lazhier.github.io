@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurgu Atölyesi | Mustafa Çiçekli</title>
+<link rel="icon" href="logo.jpg">
+<link rel="stylesheet" href="style.css">
+<style>
+body{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.bas{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.bas a{color:var(--t);text-decoration:none;white-space:nowrap}
+.bas h1{font-size:1.1rem;color:var(--a);letter-spacing:0;margin-left:auto}
+.sekme{margin:0;padding:0 12px 8px}
+.sekme[hidden]{display:none}
+.alt2 button{padding:7px 4px;font-size:13px}
+main{flex:1;min-height:0;border-top:1px solid #25304a}
+iframe{width:100%;height:100%;border:0;display:block}
+iframe[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="bas"><a href="projeler.html">← Projeler</a><h1>Kurgu Atölyesi</h1></div>
+<div class="sekme" id="ana" role="group" aria-label="Araç">
+  <button type="button" data-t="wiki">📜 Wiki</button>
+  <button type="button" data-t="karakter">🧝 Karakter</button>
+  <button type="button" data-t="dil">🗣️ Dil</button>
+</div>
+<div class="sekme alt2" id="dil" role="group" aria-label="Dil çevirici sürümü" hidden>
+  <button type="button" data-t="v1">Kâdim Dil Çevirici V1</button>
+  <button type="button" data-t="v2">Kâdim Dil Çevirici V2</button>
+</div>
+<main></main>
+<script>
+(function(){
+  var YOL={wiki:'/FantasyMap/wiki/',karakter:'karakter/',v1:'arkethra/',v2:'arkethra-donusturucu/'};
+  var AD={wiki:'Fantastik Wiki Atölyesi',karakter:'Karakter Oluşturucu',v1:'Kâdim Dil Çevirici V1',v2:'Kâdim Dil Çevirici V2'};
+  var kutu={},surum='v1',main=document.querySelector('main'),dil=document.getElementById('dil');
+  function sec(k){
+    if(!YOL[k])k='wiki';
+    var d=k==='v1'||k==='v2';if(d)surum=k;
+    /* bir kez açılan araç arka planda kalır, yazdıkların silinmez */
+    if(!kutu[k]){var f=document.createElement('iframe');f.src=YOL[k];f.title=AD[k];f.allow='clipboard-write';main.appendChild(f);kutu[k]=f;}
+    for(var x in kutu)kutu[x].hidden=x!==k;
+    dil.hidden=!d;
+    document.querySelectorAll('.sekme button').forEach(function(b){var t=b.dataset.t;b.setAttribute('aria-pressed',t===k||(d&&t==='dil'))});
+    history.replaceState(null,'','#'+k);
+  }
+  document.querySelectorAll('.sekme button').forEach(function(b){b.onclick=function(){sec(b.dataset.t==='dil'?surum:b.dataset.t)}});
+  sec(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
