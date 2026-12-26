@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="1. ve 2. sınıflar için kayan yazıyla okuma alıştırması.">
+<meta name="description" content="Minik okurlar için kayan yazılı kısa hikâyelerle okuma alıştırması.">
 <title>Okuma Treni</title>
 <link rel="icon" href="../logo.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
@@ -18,10 +18,12 @@ h1{font-size:1.3rem}
 #line{position:absolute;left:0;top:50%;white-space:nowrap;line-height:1.5;will-change:transform}
 #line span.s{margin-right:1.6em}
 .a{color:#1d4ed8}.b{color:#dc2626}
-#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;font-size:1.3rem;background:#fffdf5;overflow:auto}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:12px;font-size:1.3rem;background:#fffdf5;overflow:auto}
 #over[hidden]{display:none}
+#over>:first-child{margin-top:auto}
+#over>:last-child{margin-bottom:auto}
 #over b{font-size:3rem;line-height:1.2}
-#full{font-size:1.4rem;line-height:1.7;max-width:40em;margin:auto 0}
+#full{font-size:1.4rem;line-height:1.7;max-width:40em}
 .row{display:flex;gap:8px;align-items:center}
 button{font:700 1.05rem Andika,system-ui,sans-serif;border:0;border-radius:16px;padding:12px;background:#fff;color:#0f172a;cursor:pointer;box-shadow:0 3px 0 #0003;white-space:nowrap}
 button[aria-pressed=true]{background:#0ea5e9;color:#fff}
@@ -47,43 +49,34 @@ input[type=range]{flex:1;height:36px;accent-color:#0ea5e9}
 <div id="panel" style="display:flex;flex-direction:column;gap:10px">
   <div class="row"><span class="ic">🐢</span><input id="speed" type="range" min="1" max="10" value="3" aria-label="Kayma hızı"><span class="ic">🐇</span><b id="sv">3</b></div>
   <div class="row"><button id="play">▶️ Başla</button><button id="again">🔁 Baştan</button><button id="next">🎲 Yeni</button></div>
-  <div class="row"><button data-g="1">1. Sınıf</button><button data-g="2">2. Sınıf</button></div>
   <div class="row"><button id="small" aria-label="Yazıyı küçült">A−</button><button id="big" aria-label="Yazıyı büyüt">A+</button><button id="hece">🌈 Hece</button></div>
 </div>
 <script>
-const METIN={
-1:[
-"Ali sabah erken kalktı. Elini yüzünü yıkadı. Sonra süt içti.",
-"Ela parka gitti. Parkta salıncağa bindi. Çok mutlu oldu.",
-"Minik kedi acıktı. Annem ona süt verdi. Kedi sütü içti.",
-"Bahçede bir elma ağacı var. Elmalar kıpkırmızı. Dedem elma topladı.",
-"Can top oynadı. Top ağaca takıldı. Babası topu aldı.",
-"Bugün hava çok güzel. Kuşlar ötüyor. Biz de şarkı söylüyoruz.",
-"Nil resim yaptı. Bir ev ve güneş çizdi. Resmi duvara astı.",
-"Balık suda yüzer. Kuş gökte uçar. Tavşan çimende zıplar.",
-"Ata okula gitti. Çantasında kitap vardı. Öğretmeni ona gülümsedi.",
-"Yağmur yağdı. Elif şemsiyesini açtı. Çizmeleriyle suya bastı.",
-"Köpeğim çok oyuncu. Topu görünce koşar. Sonra bana getirir.",
-"Annem kek yaptı. Ev mis gibi koktu. Hepimiz birer dilim yedik."],
-2:[
-"Deniz hafta sonu ailesiyle pikniğe gitti. Ağaçların altına bir örtü serdiler. Kardeşiyle uçurtma uçurdu. Akşam olunca yorgun ama mutlu döndüler.",
-"Küçük karınca yuvasına bir buğday tanesi taşıyordu. Tane çok ağırdı. Arkadaşları hemen yardıma koştu. Birlikte taşıyınca iş kolaylaştı.",
-"Zeynep kütüphaneden renkli bir kitap aldı. Kitapta uzayı gezen bir çocuk vardı. Her gece birkaç sayfa okudu. Sonunda gezegenlerin adlarını öğrendi.",
-"Emre bahçeye bir fasulye tohumu ekti. Her sabah toprağı suladı. Günler sonra minik bir filiz çıktı. Emre sevinçle annesini çağırdı.",
-"Kışın ilk karı gece yağdı. Sabah her yer bembeyazdı. Çocuklar kocaman bir kardan adam yaptılar. Burnuna da bir havuç taktılar.",
-"Sincap sonbaharda ceviz topladı. Cevizleri ağaç kovuğuna sakladı. Soğuk günler gelince hiç aç kalmadı. Komşusu kirpiye de ikram etti.",
-"Defne dişlerini fırçalamayı unutmuyor. Sabah ve akşam aynanın karşısına geçiyor. Dişlerini güzelce temizliyor. Gülünce dişleri inci gibi parlıyor.",
-"Mert yolda bir cüzdan buldu. Hemen babasına gösterdi. Birlikte sahibini arayıp buldular. Yaşlı amca onlara çok teşekkür etti.",
-"Ayşe teyze balkonda çiçek yetiştiriyor. Kırmızı, sarı ve mor çiçekleri var. Arılar her gün onları ziyaret ediyor. Balkon küçük bir bahçeye benziyor.",
-"Okulda geri dönüşüm kutuları var. Kağıtları mavi kutuya atıyoruz. Plastikleri sarı kutuya koyuyoruz. Böylece doğayı koruyoruz.",
-"Kaan yüzmeyi yeni öğreniyor. İlk gün sudan biraz çekindi. Öğretmeni ona sabırla yardım etti. Şimdi kulaç atabiliyor.",
-"Minik bulut gökyüzünde geziyordu. Aşağıda susamış çiçekleri gördü. Yağmur olup toprağa indi. Çiçekler başlarını kaldırıp güldü."]
-};
+const HIKAYE=[
+["Kayıp Top", "Can bahçede top oynuyordu. Top zıplayıp çalıların arasına kaçtı. Can her yere baktı ama bulamadı. Köpeği Boncuk havlayarak koştu. Az sonra topu ağzında getirdi. Can ona sarıldı ve teşekkür etti."],
+["Minik Tohum", "Ela toprağa küçük bir tohum ekti. Her sabah ona su verdi. Günler geçti ama hiçbir şey çıkmadı. Ela üzülmedi, sabırla bekledi. Bir sabah yeşil bir filiz gördü. Yazın kocaman bir ayçiçeği oldu."],
+["Yardımsever Karınca", "Küçük karınca bir buğday tanesi buldu. Taşımak istedi ama tane çok ağırdı. Arkadaşlarını yanına çağırdı. Hep birlikte taneyi yuvaya götürdüler. Akşam yemeği herkese yetti. Karınca birlikte çalışmayı çok sevdi."],
+["Uçan Balon", "Defne kırmızı bir balon aldı. Rüzgar esince ip elinden kaydı. Balon göğe doğru yükseldi. Defne çok üzüldü. Dedesi ona yeni bir balon verdi. Bu kez ipi bileğine bağladılar."],
+["Sincabın Cevizleri", "Sincap sonbaharda ceviz topladı. Cevizleri ağaç kovuğuna sakladı. Kış gelince her yer karla kaplandı. Komşusu kirpi çok acıkmıştı. Sincap cevizlerini onunla paylaştı. İkisi de o kış mutlu oldu."],
+["İlk Kar", "Gece boyunca kar yağdı. Ali sabah pencereden baktı. Her yer bembeyaz olmuştu. Kardeşiyle kocaman bir kardan adam yaptı. Burnuna havuç, boynuna atkı taktı. Kardan adam sanki onlara gülüyordu."],
+["Meraklı Kedi", "Pamuk çok meraklı bir kediydi. Bir gün boş bir kutu gördü. İçine girip saklandı. Elif evin her yerinde onu aradı. Sonra kutudan bir kuyruk gördü. İkisi de bu oyunu çok sevdi."],
+["Kitap Kurdu", "Zeynep kütüphaneye gitti. Raflardan uzayla ilgili bir kitap seçti. Her akşam birkaç sayfa okudu. Rüyasında bir rokete bindi. Ay'ın üstünde zıplayarak yürüdü. Sabah olunca kitabını yine açtı."],
+["Küçük Bulut", "Minik bir bulut gökyüzünde geziyordu. Aşağıda susamış çiçekler gördü. Çiçeklerin başı yere eğilmişti. Bulut yağmur olup toprağa indi. Çiçekler suyu kana kana içti. Sonra güneş açtı ve gökkuşağı çıktı."],
+["Doğum Günü", "Bugün annemin doğum günüydü. Babamla gizlice bir pasta yaptık. Ben üstünü çileklerle süsledim. Annem kapıdan girince alkışladık. Annem çok şaşırdı ve sevindi. En güzel hediyenin biz olduğumuzu söyledi."],
+["Cesur Yüzücü", "Kaan sudan biraz çekiniyordu. Öğretmeni onun elinden tuttu. Önce ayaklarını suya soktu. Sonra yavaşça kulaç atmayı denedi. Her gün biraz daha alıştı. Şimdi en sevdiği şey yüzmek."],
+["Bulunan Cüzdan", "Mert yolda bir cüzdan buldu. Hemen babasına gösterdi. İçindeki adrese birlikte gittiler. Kapıyı yaşlı bir amca açtı. Cüzdanını görünce çok sevindi. Mert doğru olanı yaptığı için mutluydu."],
+["Uçurtma", "Deniz ile abisi bir uçurtma yaptı. Ona uzun ve renkli bir kuyruk taktılar. Tepeye çıkıp rüzgarı beklediler. Uçurtma bir anda havalandı. Kuşların yanına kadar yükseldi. Deniz sevinçle el salladı."],
+["Yavru Kuş", "Nil ağacın altında yavru bir kuş gördü. Kuş yuvasından düşmüştü. Nil hemen annesini çağırdı. Annesi kuşu dikkatle yuvasına koydu. Anne kuş cik cik diye öttü. Sanki onlara teşekkür ediyordu."],
+["Temiz Park", "Ata parka oynamaya gitti. Yerde kağıtlar ve şişeler vardı. Arkadaşlarıyla hepsini topladılar. Çöpleri doğru kutulara attılar. Park yeniden tertemiz oldu. Herkes orada neşeyle oynadı."],
+["Dişlerim", "Emre şeker yemeyi çok severdi. Ama dişlerini fırçalamayı unuturdu. Bir gün dişi ağrıdı. Doktor ona nasıl fırçalayacağını gösterdi. Emre artık sabah ve akşam fırçalıyor. Gülünce dişleri pırıl pırıl parlıyor."],
+["Kaplumbağa Yarışı", "Kaplumbağa ile tavşan yarışa başladı. Tavşan hızla öne geçti. Yorulunca bir ağacın altında uyudu. Kaplumbağa yavaş yavaş yürümeye devam etti. Hiç durmadan bitiş çizgisine vardı. Herkes onu alkışladı."],
+["Deniz Kabuğu", "Elif kumsalda yürüyordu. Kumların arasında parlak bir kabuk buldu. Kabuğu kulağına götürdü. İçinden dalga sesi geliyor gibiydi. Onu cebine koyup eve getirdi. Kışın dinleyince yazı hatırlıyor."]
+];
 const $=id=>document.getElementById(id),stage=$('stage'),line=$('line'),over=$('over'),speed=$('speed');
 const al=(k,d)=>{try{return localStorage.getItem('okuma-'+k)??d}catch{return d}};
 const koy=(k,v)=>{try{localStorage.setItem('okuma-'+k,v)}catch{}};
-let grade=+al('sinif',1)===2?2:1,size=+al('punto',0)||(innerWidth<600?64:96),hece=al('hece','0')==='1',stars=+al('yildiz',0)||0;
-let text='',x=0,running=false,state='ready',last=0,raf=0,count=0,counted=false,sira={1:[],2:[]},lock=null;
+let size=+al('punto',0)||(innerWidth<600?64:96),hece=al('hece','0')==='1',stars=+al('yildiz',0)||0;
+let text='',x=0,running=false,state='ready',last=0,raf=0,count=0,counted=false,sira=[],baslik='',lock=null;
 speed.value=al('hiz',3);
 
 function heceler(w){ // Türkçede her hecede bir sesli vardır
@@ -110,11 +103,11 @@ function stop(){running=false;cancelAnimationFrame(raf);clearInterval(count);cou
 function label(){$('play').textContent=running||count?'⏸️ Dur':state==='paused'?'▶️ Devam':'▶️ Başla'}
 function ready(){
   stop();state='ready';x=stage.clientWidth*.5;render();
-  show('<b>📖</b><div>Hazır olunca <strong>Başla</strong> düğmesine bas!</div>');label();
+  show('<b>📖</b><h2>'+baslik+'</h2><div>Hazır olunca <strong>Başla</strong> düğmesine bas!</div>');label();
 }
 function yeni(){
-  if(!sira[grade].length)sira[grade]=METIN[grade].filter(t=>t!==text).sort(()=>Math.random()-.5);
-  text=sira[grade].pop();counted=false;ready();
+  if(!sira.length)sira=HIKAYE.filter(h=>h[1]!==text).sort(()=>Math.random()-.5);
+  [baslik,text]=sira.pop();counted=false;ready();
 }
 async function awake(){
   try{const l=await navigator.wakeLock?.request('screen');if(running)lock=l;else l?.release()}catch{}
@@ -145,7 +138,6 @@ function toggle(){
   countdown();
 }
 function ayar(){
-  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===grade));
   $('hece').setAttribute('aria-pressed',hece);$('sv').textContent=speed.value;$('stars').textContent='⭐ '+stars;
 }
 function boyut(d){
@@ -163,7 +155,6 @@ $('small').onclick=()=>boyut(-12);
 $('big').onclick=()=>boyut(12);
 $('hece').onclick=()=>{hece=!hece;koy('hece',hece?'1':'0');ayar();tekrarCiz()};
 speed.oninput=()=>{koy('hiz',speed.value);ayar()};
-document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=+b.dataset.g;koy('sinif',grade);ayar();yeni()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(count)ready();else if(running)toggle()}});
 ayar();yeni();
 </script>
