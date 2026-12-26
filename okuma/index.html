@@ -55,6 +55,11 @@ input[type=range]{flex:1;height:36px;accent-color:#0ea5e9}
   #stage{min-height:110px}
   #panel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 }
+.mik .v{--z:#fff;--k:#475569;color:#0f172a}
+.mik .v.ok,.ok{--z:#bbf7d0;--k:#15803d}
+.mik .v.no,.no{--z:#fecaca;--k:#b91c1c}
+#full .ok,#full .no{background:var(--z);color:var(--k);border-radius:8px;padding:0 4px}
+#skor{font-size:1.6rem;font-weight:700}
 html.yan{overflow:hidden}
 .yan body{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;height:100dvw;min-height:0;transform-origin:0 0;transform:rotate(90deg);gap:6px;padding:6px 30px}
 .yan h1{display:none}
@@ -74,7 +79,7 @@ html.yan{overflow:hidden}
   <div class="row"><span class="ic">🐢</span><input id="speed" type="range" min="1" max="10" value="3" aria-label="Kayma hızı"><span class="ic">🐇</span><b id="sv">3</b></div>
   <div class="row"><button id="play">▶️ Başla</button><button id="again">🔁 Baştan</button><button id="next">🎲 Yeni</button></div>
   <div class="row"><button id="small" aria-label="Yazıyı küçült">A−</button><button id="big" aria-label="Yazıyı büyüt">A+</button><button id="hece">🌈 Hece</button></div>
-  <div class="row"><button id="ses">🔊 Ses açık</button><button id="don">🔄 Döndür</button></div>
+  <div class="row"><button id="ses">🔊 Ses</button><button id="mik">🎤 Dinle</button><button id="don">🔄 Döndür</button></div>
 </div>
 <script>
 const HIKAYE=[
@@ -124,21 +129,73 @@ const LOKO=`<div class="loco"><i class="duman"></i><i class="duman"></i><i class
 <g fill="#64748b" stroke="#1e293b" stroke-width="4"><circle cx="36" cy="79" r="11"/><circle cx="62" cy="79" r="11"/><circle cx="90" cy="79" r="11"/></g></svg></div><i class="bag"></i>`;
 function vagonlar(){
   let n=0;
-  const kelimeler=text.split(' ').map((w,i)=>(hece?heceler(w):[w]).map((h,j)=>`<span class="v c${hece?j%2:i%4}">${h}</span>`).join('<i class="bag"></i>')+(/[.!?]$/.test(w)?'<i class="ara son"></i>':'<i class="ara"></i>'));
+  const kelimeler=text.split(' ').map((w,i)=>(hece?heceler(w):[w]).map((h,j)=>`<span class="v c${hece?j%2:i%4}" data-w="${i}">${h}</span>`).join('<i class="bag"></i>')+(/[.!?]$/.test(w)?'<i class="ara son"></i>':'<i class="ara"></i>'));
   return LOKO+kelimeler.join('');
 }
 function render(){
   F=Math.round(Math.min(size,Math.max(34,stage.clientHeight/2.5)));
   stage.style.setProperty('--f',F+'px');line.style.fontSize=F+'px';
   line.classList.toggle('hece',hece);
+  line.classList.toggle('mik',mik);
   line.innerHTML=vagonlar();
+  isaretle();
   place();
 }
 function place(){line.style.transform=`translate3d(${x}px,-50%,0)`}
 function show(html){over.innerHTML=html;over.hidden=false}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let mik=false,rec=null,dinliyor=false,onceki=[],simdiki=[],durum=[],hata='',bekle=0;
+const sade=w=>{w=w.toLocaleLowerCase('tr').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-zçğıöşü0-9]/g,'');return{1:'bir',2:'iki',3:'üç'}[w]||w};
+function eslestir(hedef,soylenen){ // sırayı koruyan en uzun eşleşme
+  const n=hedef.length,m=soylenen.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+    L[i][j]=hedef[i]===soylenen[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ok=new Array(n).fill(false);
+  for(let i=0,j=0;i<n&&j<m;){
+    if(hedef[i]===soylenen[j]){ok[i]=true;i++;j++}
+    else if(L[i][j+1]>=L[i+1][j])j++;else i++;
+  }
+  return ok;
+}
+function degerlendir(bitti){
+  const ok=eslestir(text.split(' ').map(sade),onceki.concat(simdiki).map(sade).filter(Boolean));
+  let sonra=0; // bir kelime, arkasından en az iki doğru geldiyse atlanmış sayılır
+  for(let i=ok.length-1;i>=0;i--){durum[i]=ok[i]?'ok':bitti||sonra>=2?'no':'';if(ok[i])sonra++}
+  isaretle();
+}
+function isaretle(){
+  line.querySelectorAll('.v').forEach(v=>{v.classList.remove('ok','no');const d=mik&&durum[v.dataset.w];if(d)v.classList.add(d)});
+}
+function dinle(){
+  if(!mik||dinliyor)return;
+  dinliyor=true;
+  const r=rec=new SR();r.lang='tr-TR';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{if(r!==rec)return;simdiki=[...e.results].flatMap(x=>x[0].transcript.trim().split(/\s+/));degerlendir(false)};
+  r.onerror=e=>{
+    if(['not-allowed','service-not-allowed','audio-capture','network','language-not-supported'].includes(e.error)){
+      hata=e.error==='network'?'Sesli okuma için internet gerekiyor.':'Mikrofon açılamadı. Tarayıcıdan mikrofon iznini ver.';
+      dinliyor=false;ready();
+    }
+  };
+  r.onend=()=>{if(r!==rec)return;onceki.push(...simdiki);simdiki=[];if(dinliyor){dinliyor=false;setTimeout(()=>{if(running||count||bekle)dinle()},200)}};
+  try{r.start()}catch{dinliyor=false}
+}
+function sus(){ // dinlemeyi bitir, duyulanları sakla
+  dinliyor=false;
+  if(rec){onceki.push(...simdiki);simdiki=[];const r=rec;rec=null;try{r.abort()}catch{}}
+}
+function sonuc(){
+  bekle=0;degerlendir(true);
+  const duyulan=onceki.length+simdiki.length;sus();
+  const kelime=text.split(' '),d=durum.filter(x=>x==='ok').length;
+  if(!duyulan){show('<b>🎤</b><div>Sesini duyamadım. Daha yüksek sesle okuyup tekrar dene.</div>');return}
+  if(d*2>=kelime.length)yildiz();
+  show(`<b>${d*10>=kelime.length*7?'🌟 Aferin!':'💪 Bir daha!'}</b><div id="skor">✅ ${d} doğru &nbsp; ❌ ${kelime.length-d} yanlış</div><p id="full">${kelime.map((w,i)=>`<span class="${durum[i]}">${w}</span>`).join(' ')}</p>`);
+}
+function yildiz(){if(!counted){counted=true;stars++;koy('yildiz',stars);$('stars').textContent='⭐ '+stars}}
 let ac=null,gurultu=null,cufT=0,cufN=0,ses=al('ses','1')==='1',yan=false;
 function sesHazir(){
-  if(!ses)return false;
+  if(!ses||mik&&running)return false; // dinlerken tren sesi mikrofona karışmasın
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC)return false;
   if(!ac){
@@ -180,11 +237,11 @@ function duzelt(){
   try{screen.orientation.unlock()}catch{}
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 }
-function stop(){clearTimeout(cufT);running=false;stage.classList.remove('play');cancelAnimationFrame(raf);clearInterval(count);count=0;lock?.release().catch(()=>{});lock=null}
+function stop(){clearTimeout(cufT);clearTimeout(bekle);bekle=0;running=false;stage.classList.remove('play');cancelAnimationFrame(raf);clearInterval(count);count=0;lock?.release().catch(()=>{});lock=null}
 function label(){$('play').textContent=running||count?'⏸️ Dur':state==='paused'?'▶️ Devam':'▶️ Başla'}
 function ready(){
-  stop();state='ready';x=stage.clientWidth*.12;render();
-  show('<b>📖</b><h2>'+baslik+'</h2><div>Hazır olunca <strong>Başla</strong> düğmesine bas!</div>');label();
+  stop();sus();onceki=[];durum=[];state='ready';x=stage.clientWidth*.12;render();
+  show('<b>📖</b><h2>'+baslik+'</h2><div>Hazır olunca <strong>Başla</strong> düğmesine bas!</div>'+(mik?'<div>🎤 Tren geçerken yüksek sesle oku.</div><small>Ses, tanınmak için tarayıcının konuşma hizmetine gönderilebilir.</small>':'')+(hata?'<div>⚠️ '+hata+'</div>':''));hata='';label();
 }
 function yeni(){
   if(!sira.length)sira=HIKAYE.filter(h=>h[1]!==text).sort(()=>Math.random()-.5);
@@ -194,11 +251,11 @@ async function awake(){
   try{const l=await navigator.wakeLock?.request('screen');if(running)lock=l;else l?.release()}catch{}
 }
 function go(){
-  over.hidden=true;stage.classList.add('play');running=true;state='playing';last=performance.now();awake();raf=requestAnimationFrame(step);cuf();label();
+  over.hidden=true;stage.classList.add('play');running=true;state='playing';last=performance.now();awake();raf=requestAnimationFrame(step);dinle();cuf();label();
 }
 function countdown(){
   let n=3;const t=()=>show(`<b>${n}</b>`);t();
-  count=setInterval(()=>{if(--n)t();else{clearInterval(count);count=0;duduk();go()}},800);sesHazir();label();
+  count=setInterval(()=>{if(--n)t();else{clearInterval(count);count=0;if(!mik)duduk();go()}},800);sesHazir();dinle();label();
 }
 function step(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
@@ -207,30 +264,39 @@ function step(now){
   raf=requestAnimationFrame(step);
 }
 function finish(){
-  stop();state='done';duduk();
-  if(!counted){counted=true;stars++;koy('yildiz',stars);$('stars').textContent='⭐ '+stars}
+  stop();
+  if(mik){ // son kelimelerin tanınmasını bekle
+    state='wait';show('<b>👂</b><div>Dinliyorum…</div>');
+    bekle=setTimeout(()=>{state='done';sonuc();duduk();label()},2500);label();return;
+  }
+  state='done';duduk();yildiz();
   show(`<b>🌟 Aferin!</b><div>Şimdi yazının tamamını bir daha okuyabilirsin:</div><p id="full">${boya(text)}</p>`);label();
 }
 function toggle(){
+  if(state==='wait')return;
   if(count){ready();return}
-  if(running){stop();state='paused';label();return}
+  if(running){stop();sus();state='paused';label();return}
   if(state==='paused'){go();return}
   if(state==='done'){x=stage.clientWidth*.12;place()}
   countdown();
 }
 function ayar(){
-  $('hece').setAttribute('aria-pressed',hece);$('sv').textContent=speed.value;$('ses').textContent=ses?'🔊 Ses açık':'🔇 Ses kapalı';$('don').textContent=yan?'↩️ Dik ekran':'🔄 Döndür';$('stars').textContent='⭐ '+stars;
+  $('hece').setAttribute('aria-pressed',hece);$('sv').textContent=speed.value;$('ses').textContent=ses?'🔊 Ses':'🔇 Sessiz';$('mik').setAttribute('aria-pressed',mik);$('don').textContent=yan?'↩️ Dik ekran':'🔄 Döndür';$('stars').textContent='⭐ '+stars;
 }
 function boyut(d){
   const w=line.offsetWidth||1,oran=x/w;
   size=Math.max(40,Math.min(160,F+d));koy('punto',size);
   if(state==='ready')render();else{render();x=oran*line.offsetWidth;place()}
 }
-function tekrarCiz(){render();if(state==='done'&&!over.hidden)$('full').innerHTML=boya(text)}
+function tekrarCiz(){render();if(state==='done'&&!mik&&!over.hidden&&$('full'))$('full').innerHTML=boya(text)}
 
 $('play').onclick=toggle;
 $('ses').onclick=()=>{ses=!ses;koy('ses',ses?'1':'0');ayar();if(ses&&running)cuf();else clearTimeout(cufT)};
 $('don').onclick=dondur;
+$('mik').onclick=()=>{
+  if(!SR){stop();sus();state='ready';show('<b>🎤</b><div>Bu tarayıcı sesli okumayı desteklemiyor. Chrome ile açmayı dene.</div>');label();return}
+  mik=!mik;ayar();ready();
+};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&yan&&!document.documentElement.classList.contains('yan')){duzelt();ayar();render()}});
 stage.onclick=()=>{if(state!=='done')toggle()};
 $('again').onclick=()=>{ready();countdown()};
