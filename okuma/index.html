@@ -33,7 +33,9 @@ h1{font-size:1.3rem}
 .ara{width:.6em;flex:none;height:.05em;background:#334155;margin-bottom:.57em}
 .son{width:1.3em}
 .c0{--z:#dbeafe;--k:#1d4ed8}.c1{--z:#fee2e2;--k:#dc2626}.c2{--z:#fef9c3;--k:#ca8a04}.c3{--z:#dcfce7;--k:#15803d}
-.hece .v{color:var(--k)}
+.hece .v{--z:#fff;--k:#475569}
+.h{display:inline-block;line-height:1.15em;border-bottom:.07em solid;border-radius:0 0 .45em .45em;margin:0 .03em}
+.mik .v.ok .h,.mik .v.no .h{color:#0f172a}
 .a{color:#1d4ed8}.b{color:#dc2626}
 #over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:12px;font-size:1.3rem;background:#fffdf5;overflow:auto}
 #over[hidden]{display:none}
@@ -129,7 +131,7 @@ const LOKO=`<div class="loco"><i class="duman"></i><i class="duman"></i><i class
 <g fill="#64748b" stroke="#1e293b" stroke-width="4"><circle cx="36" cy="79" r="11"/><circle cx="62" cy="79" r="11"/><circle cx="90" cy="79" r="11"/></g></svg></div><i class="bag"></i>`;
 function vagonlar(){
   let n=0;
-  const kelimeler=text.split(' ').map((w,i)=>(hece?heceler(w):[w]).map((h,j)=>`<span class="v c${hece?j%2:i%4}" data-w="${i}">${h}</span>`).join('<i class="bag"></i>')+(/[.!?]$/.test(w)?'<i class="ara son"></i>':'<i class="ara"></i>'));
+  const kelimeler=text.split(' ').map((w,i)=>`<span class="v c${i%4}" data-w="${i}">${hece?heceler(w).map((h,j)=>`<span class="h ${j%2?'b':'a'}">${h}</span>`).join(''):w}</span>`+(/[.!?]$/.test(w)?'<i class="ara son"></i>':'<i class="ara"></i>'));
   return LOKO+kelimeler.join('');
 }
 function render(){
