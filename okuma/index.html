@@ -62,6 +62,13 @@ input[type=range]{flex:1;height:36px;accent-color:#0ea5e9}
 .mik .v.no,.no{--z:#fecaca;--k:#b91c1c}
 #full .ok,#full .no{background:var(--z);color:var(--k);border-radius:8px;padding:0 4px}
 #skor{font-size:1.6rem;font-weight:700}
+#form{position:fixed;inset:0;z-index:5;background:#e0f2fe;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+#form[hidden]{display:none}
+#form input[type=text],#form textarea{font:1.1rem Andika,system-ui,sans-serif;padding:10px;border:2px solid #0ea5e9;border-radius:12px;width:100%;color:#0f172a;background:#fff;flex:none}
+#form textarea{min-height:160px;resize:vertical}
+#form .row{flex:none}
+#form .row>span{flex:1}
+#kaydet{background:#22c55e}
 html.yan{overflow:hidden}
 .yan body{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;height:100dvw;min-height:0;transform-origin:0 0;transform:rotate(90deg);gap:6px;padding:6px 30px}
 .yan h1{display:none}
@@ -82,6 +89,15 @@ html.yan{overflow:hidden}
   <div class="row"><button id="play">▶️ Başla</button><button id="again">🔁 Baştan</button><button id="next">🎲 Yeni</button></div>
   <div class="row"><button id="small" aria-label="Yazıyı küçült">A−</button><button id="big" aria-label="Yazıyı büyüt">A+</button><button id="hece">🌈 Hece</button></div>
   <div class="row"><button id="ses">🔊 Ses</button><button id="mik">🎤 Dinle</button><button id="don">🔄 Döndür</button></div>
+  <div class="row"><button id="ekle">➕ Hikâye ekle</button></div>
+</div>
+<div id="form" hidden>
+  <h2>➕ Hikâye ekle</h2>
+  <input id="fad" type="text" maxlength="60" placeholder="Hikâyenin adı" aria-label="Hikâyenin adı">
+  <textarea id="fmetin" maxlength="3000" placeholder="Hikâyeyi buraya yaz ya da yapıştır" aria-label="Hikâye metni"></textarea>
+  <div id="fuyari" role="status"></div>
+  <div class="row"><button id="kaydet">💾 Kaydet ve oku</button><button id="kapat">✖ Kapat</button></div>
+  <div id="liste" style="display:flex;flex-direction:column;gap:8px"></div>
 </div>
 <script>
 const HIKAYE=[
@@ -241,12 +257,35 @@ function duzelt(){
 }
 function stop(){clearTimeout(cufT);clearTimeout(bekle);bekle=0;running=false;stage.classList.remove('play');cancelAnimationFrame(raf);clearInterval(count);count=0;lock?.release().catch(()=>{});lock=null}
 function label(){$('play').textContent=running||count?'⏸️ Dur':state==='paused'?'▶️ Devam':'▶️ Başla'}
+let benim=[];
+try{benim=JSON.parse(al('hikayeler','[]'))}catch{}
+function bicimle(t){ // yapıştırılan metni tek düz satıra çevirir
+  t=t.replace(/[<>]/g,' ').replace(/(\p{L})-[ \t]*\r?\n\s*(\p{Ll})/gu,'$1$2').replace(/\s+/g,' ')
+    .replace(/ ([.,!?;:…])/g,'$1').replace(/([.,!?;:…])(?=\p{L})/gu,'$1 ')
+    .split(' ').filter(w=>/[\p{L}\p{N}]/u.test(w)).join(' ');
+  if(!t)return'';
+  t=t.replace(/(^|[.!?…] )(["'“(]?)(\p{Ll})/gu,(m,a,b,c)=>a+b+c.toLocaleUpperCase('tr'));
+  return/[.!?…]["'”)]?$/.test(t)?t:t.replace(/[,;:]$/,'')+'.';
+}
+function listele(){
+  const l=$('liste');l.textContent=benim.length?'Eklediğin hikâyeler:':'';
+  benim.forEach((h,i)=>{
+    const r=document.createElement('div');r.className='row';
+    const ad=document.createElement('span');ad.textContent=h[0];
+    const oku=document.createElement('button');oku.textContent='📖 Oku';oku.style.flex='none';
+    oku.onclick=()=>sec(h);
+    const sil=document.createElement('button');sil.textContent='🗑️';sil.style.flex='none';sil.setAttribute('aria-label',h[0]+' sil');
+    sil.onclick=()=>{if(confirm('"'+h[0]+'" silinsin mi?')){benim.splice(i,1);koy('hikayeler',JSON.stringify(benim));sira=[];listele()}};
+    r.append(ad,oku,sil);l.append(r);
+  });
+}
+function sec(h){[baslik,text]=h;counted=false;$('form').hidden=true;ready()}
 function ready(){
   stop();sus();onceki=[];durum=[];state='ready';x=stage.clientWidth*.12;render();
   show('<b>📖</b><h2>'+baslik+'</h2><div>Hazır olunca <strong>Başla</strong> düğmesine bas!</div>'+(mik?'<div>🎤 Tren geçerken yüksek sesle oku.</div><small>Ses, tanınmak için tarayıcının konuşma hizmetine gönderilebilir.</small>':'')+(hata?'<div>⚠️ '+hata+'</div>':''));hata='';label();
 }
 function yeni(){
-  if(!sira.length)sira=HIKAYE.filter(h=>h[1]!==text).sort(()=>Math.random()-.5);
+  if(!sira.length)sira=HIKAYE.concat(benim).filter(h=>h[1]!==text).sort(()=>Math.random()-.5);
   [baslik,text]=sira.pop();counted=false;ready();
 }
 async function awake(){
@@ -295,6 +334,15 @@ function tekrarCiz(){render();if(state==='done'&&!mik&&!over.hidden&&$('full'))$
 $('play').onclick=toggle;
 $('ses').onclick=()=>{ses=!ses;koy('ses',ses?'1':'0');ayar();if(ses&&running)cuf();else clearTimeout(cufT)};
 $('don').onclick=dondur;
+$('ekle').onclick=()=>{ready();$('fuyari').textContent='';listele();$('form').hidden=false};
+$('kapat').onclick=()=>{$('form').hidden=true};
+$('kaydet').onclick=()=>{
+  const metin=bicimle($('fmetin').value);
+  if(!metin){$('fuyari').textContent='⚠️ Önce hikâyeyi yaz.';return}
+  const h=[$('fad').value.replace(/[<>]/g,'').trim()||'Benim hikâyem',metin];
+  benim.push(h);koy('hikayeler',JSON.stringify(benim));sira=[];
+  $('fad').value=$('fmetin').value='';sec(h);
+};
 $('mik').onclick=()=>{
   if(!SR){stop();sus();state='ready';show('<b>🎤</b><div>Bu tarayıcı sesli okumayı desteklemiyor. Chrome ile açmayı dene.</div>');label();return}
   mik=!mik;ayar();ready();
