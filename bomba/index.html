@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bombalı Geri Sayım</title>
+<meta name="description" content="Süre bitmeden görevi bitir, bombayı etkisiz hale getir. Ödev ve işler için eğlenceli geri sayım.">
+<link rel="icon" href="../logo.jpg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Fredoka',sans-serif;background:radial-gradient(circle,#1e293b,#020617);color:#f1f5f9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;overflow-x:hidden;user-select:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+body{padding-top:52px}
+.back{position:absolute;top:14px;left:16px;color:#cbd5e1;text-decoration:none}
+</style>
+</head>
+<body>
+<style>
+.card{width:100%;max-width:420px;background:rgba(30,41,59,.85);border:1px solid #334155;border-radius:24px;padding:24px;text-align:center;box-shadow:0 20px 50px #0008}
+h1{color:#fbbf24;font-size:2rem}
+.sub{color:#94a3b8;font-size:.9rem;margin:4px 0 12px}
+.stage{position:relative;width:256px;height:256px;margin:0 auto}
+.stage svg{width:100%;height:100%;overflow:visible}
+#spark{opacity:0}
+#spark.on{opacity:1}
+#spark circle{animation:spark .2s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes spark{from{transform:scale(.7)}to{transform:scale(1.3)}}
+#boom{position:absolute;inset:-32px;display:none;align-items:center;justify-content:center;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#facc15,#f97316 45%,#dc2626 70%,transparent 72%);font-size:4rem;font-weight:700;color:#fff;text-shadow:0 4px 12px #000}
+#boom.on{display:flex;animation:explode 1.4s ease-out forwards}
+@keyframes explode{0%{transform:scale(0)}40%{transform:scale(1.2)}70%{opacity:1}100%{transform:scale(1.4);opacity:0}}
+.shake{animation:shake .25s infinite}
+@keyframes shake{25%{transform:translate(-4px,2px) rotate(-1deg)}50%{transform:translate(3px,-3px) rotate(1deg)}75%{transform:translate(-2px,3px)}}
+.bar{height:12px;background:#334155;border-radius:99px;overflow:hidden;margin:8px 0 20px}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .2s}
+label{display:block;color:#94a3b8;font-size:.75rem;font-weight:600;letter-spacing:1px;margin-bottom:4px}
+input{width:100%;padding:12px;background:#0f172a;border:2px solid #475569;border-radius:16px;color:#fbbf24;font:700 1.5rem 'Fredoka',sans-serif;text-align:center}
+input.err{border-color:#ef4444}
+.row{display:flex;gap:8px;margin-top:12px}
+button{font-family:'Fredoka',sans-serif;border:0;border-radius:14px;cursor:pointer;font-weight:600}
+button:active{transform:scale(.96)}
+.q{flex:1;padding:10px;background:#334155;color:#cbd5e1}
+#start{flex:1;padding:16px;font-size:1.25rem;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#020617}
+#start.run{background:#475569;color:#fff}
+#reset{padding:16px 20px;background:#334155;font-size:1.25rem}
+#done{width:100%;padding:16px;margin-bottom:12px;font-size:1.4rem;background:#22c55e;color:#052e16}
+#msg{color:#4ade80;font-size:1.2rem;font-weight:700;margin-bottom:12px}
+#msg:empty{display:none}
+[hidden]{display:none!important}
+</style>
+<a class="back" href="../projeler.html#oyun">← Projeler</a>
+<main class="card">
+<h1>💣 BOMB CLOCK</h1>
+<p class="sub">Bomba patlamadan görevi bitir!</p>
+<div class="stage">
+<svg viewBox="0 0 200 200">
+<path id="fuse" d="M100 80 C100 40 150 40 150 20 C150 5 120 10 110 25" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+<circle cx="100" cy="130" r="50" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+<circle cx="80" cy="108" r="10" fill="#fff" opacity=".15"/>
+<rect x="90" y="74" width="20" height="12" rx="3" fill="#64748b"/>
+<text id="time" x="100" y="138" font-size="22" font-weight="700" fill="#f8fafc" text-anchor="middle">00:00</text>
+<g id="spark"><circle r="10" fill="#fbbf24"/><circle r="5" fill="#ef4444"/></g>
+</svg>
+<div id="boom">GÜM!</div>
+</div>
+<div class="bar"><div id="progress"></div></div>
+<button id="done" hidden>✅ BİTİRDİM!</button>
+<p id="msg" role="status"></p>
+<label for="minutes">GÖREV SÜRESİ (DAKİKA, 1–180)</label>
+<input id="minutes" type="number" inputmode="decimal" min="1" max="180" placeholder="Örn: 10">
+<div class="row"><button class="q" data-m="1">1 Dk</button><button class="q" data-m="5">5 Dk</button><button class="q" data-m="10">10 Dk</button><button class="q" data-m="25">25 Dk</button></div>
+<div class="row"><button id="start">BAŞLAT 🔥</button><button id="reset" aria-label="Sıfırla" hidden>🔄</button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const input = $('minutes'), startBtn = $('start'), resetBtn = $('reset'), fuse = $('fuse'), spark = $('spark'), boom = $('boom');
+const len = fuse.getTotalLength();
+fuse.style.strokeDasharray = len;
+
+let elapsed = 0, target = 0, startedAt = 0, timer = null, audio = null, hiss = null;
+
+function draw() {
+  const total = target || Math.floor((parseFloat(input.value) || 0) * 60);
+  const s = Math.max(0, Math.ceil(Math.min(total, 10800) - elapsed)), ratio = target ? Math.min(elapsed / target, 1) : 0;
+  $('time').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  $('progress').style.width = ratio * 100 + '%';
+  // fitil uçtan bombaya doğru kısalır
+  const left = len * (1 - ratio), p = fuse.getPointAtLength(left);
+  fuse.style.strokeDasharray = left + ' ' + len;
+  spark.setAttribute('transform', `translate(${p.x} ${p.y})`);
+}
+
+function noise(type, freq, volume, loop) {
+  const buf = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+  src.buffer = buf; src.loop = loop;
+  filter.type = type; filter.frequency.value = freq;
+  gain.gain.value = volume;
+  src.connect(filter).connect(gain).connect(audio.destination);
+  src.start();
+  return { src, filter, gain };
+}
+
+function initAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  audio = audio || new AC();
+  audio.resume();
+  return true;
+}
+
+function stopHiss() {
+  if (hiss) { hiss.src.stop(); hiss = null; }
+}
+
+let lock = null;
+async function awake(on) { // sayaç çalışırken ekran kapanmasın
+  if (!on) { lock?.release().catch(() => {}); lock = null; return; }
+  try {
+    const l = await navigator.wakeLock?.request('screen');
+    if (!timer) return l?.release();
+    lock = l;
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (timer && !document.hidden) { awake(true); tick(); } });
+
+function setRunning(on) {
+  if (!on) awake(false);
+  input.disabled = on;
+  document.querySelectorAll('.q').forEach(b => b.disabled = on);
+  startBtn.classList.toggle('run', on);
+  spark.classList.toggle('on', on);
+}
+
+function tick() {
+  elapsed = Math.min((Date.now() - startedAt) / 1000, target);
+  draw();
+  if (elapsed >= target) explode();
+}
+
+function start() {
+  if (elapsed === 0 || elapsed >= target) {
+    const m = parseFloat(input.value);
+    if (!(m > 0 && m <= 180)) {
+      input.classList.add('err');
+      setTimeout(() => input.classList.remove('err'), 600);
+      return;
+    }
+    target = Math.max(1, Math.floor(m * 60));
+    elapsed = 0;
+  }
+  boom.classList.remove('on');
+  $('msg').textContent = '';
+  $('done').hidden = false;
+  setRunning(true);
+  resetBtn.hidden = false;
+  startBtn.textContent = 'DURAKLAT ⏸️';
+  startedAt = Date.now() - elapsed * 1000;
+  if (initAudio()) hiss = noise('bandpass', 3000, .06, true);
+  timer = setInterval(tick, 200);
+  awake(true);
+  draw();
+}
+
+function pause() {
+  elapsed = (Date.now() - startedAt) / 1000;
+  clearInterval(timer); timer = null;
+  stopHiss();
+  awake(false);
+  spark.classList.remove('on');
+  startBtn.classList.remove('run');
+  startBtn.textContent = 'DEVAM ET 🔥';
+}
+
+function explode() {
+  clearInterval(timer); timer = null;
+  stopHiss();
+  setRunning(false);
+  $('done').hidden = true;
+  $('msg').textContent = 'Süre doldu! Bir dahaki sefere 💪';
+  if (audio) {
+    const n = noise('lowpass', 800, 1, false), now = audio.currentTime;
+    n.filter.frequency.setValueAtTime(800, now);
+    n.filter.frequency.exponentialRampToValueAtTime(30, now + 1.5);
+    n.gain.gain.setValueAtTime(1, now);
+    n.gain.gain.exponentialRampToValueAtTime(.01, now + 1.5);
+  }
+  navigator.vibrate?.([300, 100, 500]);
+  boom.classList.add('on');
+  setTimeout(() => { if (!timer) boom.classList.remove('on'); }, 1500);
+  document.body.classList.add('shake');
+  setTimeout(() => document.body.classList.remove('shake'), 1000);
+  startBtn.textContent = 'YENİDEN BAŞLAT 🔄';
+}
+
+function reset() {
+  clearInterval(timer); timer = null;
+  stopHiss();
+  elapsed = target = 0;
+  $('done').hidden = true;
+  $('msg').textContent = '';
+  setRunning(false);
+  boom.classList.remove('on');
+  document.body.classList.remove('shake');
+  resetBtn.hidden = true;
+  startBtn.textContent = 'BAŞLAT 🔥';
+  draw();
+}
+
+function done() {
+  if (timer) elapsed = (Date.now() - startedAt) / 1000;
+  if (elapsed >= target) return explode();
+  clearInterval(timer); timer = null;
+  stopHiss();
+  draw();
+  setRunning(false);
+  $('done').hidden = true;
+  $('msg').textContent = '🎉 Aferin! Bombayı etkisiz hale getirdin!';
+  if (initAudio()) [523, 659, 784, 1047].forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .13;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(.2, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + .3);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + .3);
+  });
+  elapsed = target; // sonraki başlatma yeni görev olsun
+  startBtn.textContent = 'YENİ GÖREV 🔄';
+}
+
+$('done').onclick = done;
+startBtn.onclick = () => timer ? pause() : start();
+resetBtn.onclick = reset;
+input.oninput = reset;
+document.querySelectorAll('.q').forEach(b => b.onclick = () => { input.value = b.dataset.m; reset(); });
+draw();
+</script>
+</body>
+</html>
