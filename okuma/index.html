@@ -55,6 +55,12 @@ input[type=range]{flex:1;height:36px;accent-color:#0ea5e9}
   #stage{min-height:110px}
   #panel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 }
+html.yan{overflow:hidden}
+.yan body{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;height:100dvw;min-height:0;transform-origin:0 0;transform:rotate(90deg);gap:6px;padding:6px 30px}
+.yan h1{display:none}
+.yan button{padding:6px}
+.yan #stage{min-height:110px}
+.yan #panel{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
 </style>
 </head>
 <body>
@@ -68,6 +74,7 @@ input[type=range]{flex:1;height:36px;accent-color:#0ea5e9}
   <div class="row"><span class="ic">🐢</span><input id="speed" type="range" min="1" max="10" value="3" aria-label="Kayma hızı"><span class="ic">🐇</span><b id="sv">3</b></div>
   <div class="row"><button id="play">▶️ Başla</button><button id="again">🔁 Baştan</button><button id="next">🎲 Yeni</button></div>
   <div class="row"><button id="small" aria-label="Yazıyı küçült">A−</button><button id="big" aria-label="Yazıyı büyüt">A+</button><button id="hece">🌈 Hece</button></div>
+  <div class="row"><button id="ses">🔊 Ses açık</button><button id="don">🔄 Döndür</button></div>
 </div>
 <script>
 const HIKAYE=[
@@ -129,7 +136,51 @@ function render(){
 }
 function place(){line.style.transform=`translate3d(${x}px,-50%,0)`}
 function show(html){over.innerHTML=html;over.hidden=false}
-function stop(){running=false;stage.classList.remove('play');cancelAnimationFrame(raf);clearInterval(count);count=0;lock?.release().catch(()=>{});lock=null}
+let ac=null,gurultu=null,cufT=0,cufN=0,ses=al('ses','1')==='1',yan=false;
+function sesHazir(){
+  if(!ses)return false;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return false;
+  if(!ac){
+    ac=new AC();gurultu=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);
+    const d=gurultu.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  ac.resume();return true;
+}
+function duduk(){ // iki kısa "düüt"
+  if(!sesHazir())return;
+  [[0,.25],[.35,.6]].forEach(([b,u])=>[520,660].forEach(f=>{
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+b;
+    o.type='triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.04);
+    g.gain.setValueAtTime(.18,t+u-.08);g.gain.linearRampToValueAtTime(0,t+u);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+u);
+  }));
+}
+function cuf(){ // hız arttıkça sıklaşır
+  clearTimeout(cufT);
+  if(!running||!sesHazir())return;
+  const k=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;
+  k.buffer=gurultu;f.type='bandpass';f.frequency.value=cufN++%2?700:1100;
+  g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+  k.connect(f).connect(g).connect(ac.destination);k.start(t);
+  cufT=setTimeout(cuf,560-speed.value*35);
+}
+async function dondur(){
+  yan=!yan;
+  const h=document.documentElement;
+  if(yan){
+    try{await h.requestFullscreen();await screen.orientation.lock('landscape')}
+    catch{if(innerHeight>innerWidth)h.classList.add('yan')} // desteklemeyen telefonda sayfayı çevir
+  }else duzelt();
+  ayar();requestAnimationFrame(render);
+}
+function duzelt(){
+  yan=false;document.documentElement.classList.remove('yan');
+  try{screen.orientation.unlock()}catch{}
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+function stop(){clearTimeout(cufT);running=false;stage.classList.remove('play');cancelAnimationFrame(raf);clearInterval(count);count=0;lock?.release().catch(()=>{});lock=null}
 function label(){$('play').textContent=running||count?'⏸️ Dur':state==='paused'?'▶️ Devam':'▶️ Başla'}
 function ready(){
   stop();state='ready';x=stage.clientWidth*.12;render();
@@ -143,11 +194,11 @@ async function awake(){
   try{const l=await navigator.wakeLock?.request('screen');if(running)lock=l;else l?.release()}catch{}
 }
 function go(){
-  over.hidden=true;stage.classList.add('play');running=true;state='playing';last=performance.now();awake();raf=requestAnimationFrame(step);label();
+  over.hidden=true;stage.classList.add('play');running=true;state='playing';last=performance.now();awake();raf=requestAnimationFrame(step);cuf();label();
 }
 function countdown(){
   let n=3;const t=()=>show(`<b>${n}</b>`);t();
-  count=setInterval(()=>{if(--n)t();else{clearInterval(count);count=0;go()}},800);label();
+  count=setInterval(()=>{if(--n)t();else{clearInterval(count);count=0;duduk();go()}},800);sesHazir();label();
 }
 function step(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
@@ -156,7 +207,7 @@ function step(now){
   raf=requestAnimationFrame(step);
 }
 function finish(){
-  stop();state='done';
+  stop();state='done';duduk();
   if(!counted){counted=true;stars++;koy('yildiz',stars);$('stars').textContent='⭐ '+stars}
   show(`<b>🌟 Aferin!</b><div>Şimdi yazının tamamını bir daha okuyabilirsin:</div><p id="full">${boya(text)}</p>`);label();
 }
@@ -168,7 +219,7 @@ function toggle(){
   countdown();
 }
 function ayar(){
-  $('hece').setAttribute('aria-pressed',hece);$('sv').textContent=speed.value;$('stars').textContent='⭐ '+stars;
+  $('hece').setAttribute('aria-pressed',hece);$('sv').textContent=speed.value;$('ses').textContent=ses?'🔊 Ses açık':'🔇 Ses kapalı';$('don').textContent=yan?'↩️ Dik ekran':'🔄 Döndür';$('stars').textContent='⭐ '+stars;
 }
 function boyut(d){
   const w=line.offsetWidth||1,oran=x/w;
@@ -178,6 +229,9 @@ function boyut(d){
 function tekrarCiz(){render();if(state==='done'&&!over.hidden)$('full').innerHTML=boya(text)}
 
 $('play').onclick=toggle;
+$('ses').onclick=()=>{ses=!ses;koy('ses',ses?'1':'0');ayar();if(ses&&running)cuf();else clearTimeout(cufT)};
+$('don').onclick=dondur;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&yan&&!document.documentElement.classList.contains('yan')){duzelt();ayar();render()}});
 stage.onclick=()=>{if(state!=='done')toggle()};
 $('again').onclick=()=>{ready();countdown()};
 $('next').onclick=yeni;
