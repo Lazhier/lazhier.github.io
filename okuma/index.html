@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="1. ve 2. sınıflar için kayan yazıyla okuma alıştırması.">
+<title>Okuma Treni</title>
+<link rel="icon" href="../logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Andika,system-ui,sans-serif;background:#e0f2fe;color:#0f172a;min-height:100dvh;display:flex;flex-direction:column;gap:12px;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center}
+header a{color:#075985;text-decoration:none}
+h1{font-size:1.3rem}
+#stars{font-weight:700}
+#stage{position:relative;flex:1;min-height:180px;background:#fffdf5;border:4px solid #0ea5e9;border-radius:24px;overflow:hidden;cursor:pointer;user-select:none}
+#line{position:absolute;left:0;top:50%;white-space:nowrap;line-height:1.5;will-change:transform}
+#line span.s{margin-right:1.6em}
+.a{color:#1d4ed8}.b{color:#dc2626}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;font-size:1.3rem;background:#fffdf5;overflow:auto}
+#over[hidden]{display:none}
+#over b{font-size:3rem;line-height:1.2}
+#full{font-size:1.4rem;line-height:1.7;max-width:40em;margin:auto 0}
+.row{display:flex;gap:8px;align-items:center}
+button{font:700 1.05rem Andika,system-ui,sans-serif;border:0;border-radius:16px;padding:12px;background:#fff;color:#0f172a;cursor:pointer;box-shadow:0 3px 0 #0003;white-space:nowrap}
+button[aria-pressed=true]{background:#0ea5e9;color:#fff}
+.row>button{flex:1}
+.row>#play{background:#22c55e;flex:1.3}
+input[type=range]{flex:1;height:36px;accent-color:#0ea5e9}
+.ic{font-size:1.7rem}
+@media (orientation:landscape) and (max-height:500px){
+  body{gap:6px;padding:6px;height:100dvh}
+  h1{display:none}
+  button{padding:6px}
+  #stage{min-height:110px}
+  #panel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+}
+</style>
+</head>
+<body>
+<header><a href="../projeler.html#oyun">← Projeler</a><h1>🚂 Okuma Treni</h1><span id="stars">⭐ 0</span></header>
+<div id="stage">
+  <div id="line"></div>
+  <div id="over"></div>
+</div>
+<div id="panel" style="display:flex;flex-direction:column;gap:10px">
+  <div class="row"><span class="ic">🐢</span><input id="speed" type="range" min="1" max="10" value="3" aria-label="Kayma hızı"><span class="ic">🐇</span><b id="sv">3</b></div>
+  <div class="row"><button id="play">▶️ Başla</button><button id="again">🔁 Baştan</button><button id="next">🎲 Yeni</button></div>
+  <div class="row"><button data-g="1">1. Sınıf</button><button data-g="2">2. Sınıf</button></div>
+  <div class="row"><button id="small" aria-label="Yazıyı küçült">A−</button><button id="big" aria-label="Yazıyı büyüt">A+</button><button id="hece">🌈 Hece</button></div>
+</div>
+<script>
+const METIN={
+1:[
+"Ali sabah erken kalktı. Elini yüzünü yıkadı. Sonra süt içti.",
+"Ela parka gitti. Parkta salıncağa bindi. Çok mutlu oldu.",
+"Minik kedi acıktı. Annem ona süt verdi. Kedi sütü içti.",
+"Bahçede bir elma ağacı var. Elmalar kıpkırmızı. Dedem elma topladı.",
+"Can top oynadı. Top ağaca takıldı. Babası topu aldı.",
+"Bugün hava çok güzel. Kuşlar ötüyor. Biz de şarkı söylüyoruz.",
+"Nil resim yaptı. Bir ev ve güneş çizdi. Resmi duvara astı.",
+"Balık suda yüzer. Kuş gökte uçar. Tavşan çimende zıplar.",
+"Ata okula gitti. Çantasında kitap vardı. Öğretmeni ona gülümsedi.",
+"Yağmur yağdı. Elif şemsiyesini açtı. Çizmeleriyle suya bastı.",
+"Köpeğim çok oyuncu. Topu görünce koşar. Sonra bana getirir.",
+"Annem kek yaptı. Ev mis gibi koktu. Hepimiz birer dilim yedik."],
+2:[
+"Deniz hafta sonu ailesiyle pikniğe gitti. Ağaçların altına bir örtü serdiler. Kardeşiyle uçurtma uçurdu. Akşam olunca yorgun ama mutlu döndüler.",
+"Küçük karınca yuvasına bir buğday tanesi taşıyordu. Tane çok ağırdı. Arkadaşları hemen yardıma koştu. Birlikte taşıyınca iş kolaylaştı.",
+"Zeynep kütüphaneden renkli bir kitap aldı. Kitapta uzayı gezen bir çocuk vardı. Her gece birkaç sayfa okudu. Sonunda gezegenlerin adlarını öğrendi.",
+"Emre bahçeye bir fasulye tohumu ekti. Her sabah toprağı suladı. Günler sonra minik bir filiz çıktı. Emre sevinçle annesini çağırdı.",
+"Kışın ilk karı gece yağdı. Sabah her yer bembeyazdı. Çocuklar kocaman bir kardan adam yaptılar. Burnuna da bir havuç taktılar.",
+"Sincap sonbaharda ceviz topladı. Cevizleri ağaç kovuğuna sakladı. Soğuk günler gelince hiç aç kalmadı. Komşusu kirpiye de ikram etti.",
+"Defne dişlerini fırçalamayı unutmuyor. Sabah ve akşam aynanın karşısına geçiyor. Dişlerini güzelce temizliyor. Gülünce dişleri inci gibi parlıyor.",
+"Mert yolda bir cüzdan buldu. Hemen babasına gösterdi. Birlikte sahibini arayıp buldular. Yaşlı amca onlara çok teşekkür etti.",
+"Ayşe teyze balkonda çiçek yetiştiriyor. Kırmızı, sarı ve mor çiçekleri var. Arılar her gün onları ziyaret ediyor. Balkon küçük bir bahçeye benziyor.",
+"Okulda geri dönüşüm kutuları var. Kağıtları mavi kutuya atıyoruz. Plastikleri sarı kutuya koyuyoruz. Böylece doğayı koruyoruz.",
+"Kaan yüzmeyi yeni öğreniyor. İlk gün sudan biraz çekindi. Öğretmeni ona sabırla yardım etti. Şimdi kulaç atabiliyor.",
+"Minik bulut gökyüzünde geziyordu. Aşağıda susamış çiçekleri gördü. Yağmur olup toprağa indi. Çiçekler başlarını kaldırıp güldü."]
+};
+const $=id=>document.getElementById(id),stage=$('stage'),line=$('line'),over=$('over'),speed=$('speed');
+const al=(k,d)=>{try{return localStorage.getItem('okuma-'+k)??d}catch{return d}};
+const koy=(k,v)=>{try{localStorage.setItem('okuma-'+k,v)}catch{}};
+let grade=+al('sinif',1)===2?2:1,size=+al('punto',0)||(innerWidth<600?64:96),hece=al('hece','0')==='1',stars=+al('yildiz',0)||0;
+let text='',x=0,running=false,state='ready',last=0,raf=0,count=0,counted=false,sira={1:[],2:[]},lock=null;
+speed.value=al('hiz',3);
+
+function heceler(w){ // Türkçede her hecede bir sesli vardır
+  const v=[...w].map((c,i)=>'aeıioöuüâîûAEIİOÖUÜÂÎÛ'.includes(c)?i:-1).filter(i=>i>=0);
+  if(v.length<2)return[w];
+  const out=[];let from=0;
+  for(let i=1;i<v.length;i++){const cut=v[i]-v[i-1]>1?v[i]-1:v[i];out.push(w.slice(from,cut));from=cut}
+  out.push(w.slice(from));return out;
+}
+function boya(s){
+  if(!hece)return s;
+  let n=0;
+  return s.split(' ').map(w=>{n=0;return heceler(w).map(h=>`<span class="${n++%2?'b':'a'}">${h}</span>`).join('')}).join(' ');
+}
+const cumleler=()=>text.match(/[^.!?]+[.!?]/g).map(c=>c.trim());
+function render(){
+  line.style.fontSize=size+'px';
+  line.innerHTML=cumleler().map(c=>`<span class="s">${boya(c)}</span>`).join('');
+  place();
+}
+function place(){line.style.transform=`translate3d(${x}px,-50%,0)`}
+function show(html){over.innerHTML=html;over.hidden=false}
+function stop(){running=false;cancelAnimationFrame(raf);clearInterval(count);count=0;lock?.release().catch(()=>{});lock=null}
+function label(){$('play').textContent=running||count?'⏸️ Dur':state==='paused'?'▶️ Devam':'▶️ Başla'}
+function ready(){
+  stop();state='ready';x=stage.clientWidth*.5;render();
+  show('<b>📖</b><div>Hazır olunca <strong>Başla</strong> düğmesine bas!</div>');label();
+}
+function yeni(){
+  if(!sira[grade].length)sira[grade]=METIN[grade].filter(t=>t!==text).sort(()=>Math.random()-.5);
+  text=sira[grade].pop();counted=false;ready();
+}
+async function awake(){
+  try{const l=await navigator.wakeLock?.request('screen');if(running)lock=l;else l?.release()}catch{}
+}
+function go(){
+  over.hidden=true;running=true;state='playing';last=performance.now();awake();raf=requestAnimationFrame(step);label();
+}
+function countdown(){
+  let n=3;const t=()=>show(`<b>${n}</b>`);t();
+  count=setInterval(()=>{if(--n)t();else{clearInterval(count);count=0;go()}},800);label();
+}
+function step(now){
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  x-=dt*size*(.4+.5*speed.value);place();
+  if(x+line.offsetWidth<0)return finish();
+  raf=requestAnimationFrame(step);
+}
+function finish(){
+  stop();state='done';
+  if(!counted){counted=true;stars++;koy('yildiz',stars);$('stars').textContent='⭐ '+stars}
+  show(`<b>🌟 Aferin!</b><div>Şimdi yazının tamamını bir daha okuyabilirsin:</div><p id="full">${boya(text)}</p>`);label();
+}
+function toggle(){
+  if(count){ready();return}
+  if(running){stop();state='paused';label();return}
+  if(state==='paused'){go();return}
+  if(state==='done'){x=stage.clientWidth*.5;place()}
+  countdown();
+}
+function ayar(){
+  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===grade));
+  $('hece').setAttribute('aria-pressed',hece);$('sv').textContent=speed.value;$('stars').textContent='⭐ '+stars;
+}
+function boyut(d){
+  const w=line.offsetWidth||1,oran=x/w;
+  size=Math.max(40,Math.min(160,size+d));koy('punto',size);
+  if(state==='ready')render();else{render();x=oran*line.offsetWidth;place()}
+}
+function tekrarCiz(){render();if(state==='done'&&!over.hidden)$('full').innerHTML=boya(text)}
+
+$('play').onclick=toggle;
+stage.onclick=()=>{if(state!=='done')toggle()};
+$('again').onclick=()=>{ready();countdown()};
+$('next').onclick=yeni;
+$('small').onclick=()=>boyut(-12);
+$('big').onclick=()=>boyut(12);
+$('hece').onclick=()=>{hece=!hece;koy('hece',hece?'1':'0');ayar();tekrarCiz()};
+speed.oninput=()=>{koy('hiz',speed.value);ayar()};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=+b.dataset.g;koy('sinif',grade);ayar();yeni()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(count)ready();else if(running)toggle()}});
+ayar();yeni();
+</script>
+</body>
+</html>
